@@ -79,6 +79,29 @@ For primary-form inspection, add `--clay` to use neutral rough materials over
 the same geometry. These receipts identify the neutral override explicitly;
 keep inspection images separate from authored-material studio comparisons.
 
+### Views without rebuilding CAD
+
+`--view-overrides PATH` accepts a JSON object keyed by existing shot names:
+
+```json
+{"spindle_section": {"camera": {"eye": [0, -400, 660], "target": [0, -42, 660], "lens_mm": 65}, "fit": false, "include_patterns": ["^spindle\\."], "exclude": [], "studio": {"floor": false}}}
+```
+
+Camera and studio fields merge with the original shot; lists replace rather
+than append. `include` and `include_patterns` intersect, and exclusions are
+then subtracted. Set either inclusion field to `null` to remove that filter.
+Only camera, fitting, visibility, exposure and the supported studio light/floor
+fields are admitted. Unknown shots, geometry/material changes and component
+transform overrides are rejected before the wrapper launches Blender.
+
+Each overridden batch receipt records `view_overrides` with the exact file
+path and SHA-256. Each image receipt additionally records its `shot_patch` and
+full `effective_shot`. The scene hash remains the hash of the original loaded
+scene bytes; archive hashes still identify the actual original loaded arrays.
+The pure helpers `load_view_overrides(path, shots)` and
+`apply_view_override(shot, patch)` in `view_overrides.py` can also be used by
+packagers without importing Blender or loading geometry.
+
 ## Portable displays
 
 The inspector command includes an actual native section. Generate it with the

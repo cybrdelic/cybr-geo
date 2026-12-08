@@ -52,12 +52,22 @@ def _world_bounds(bounds, transform):
     return [world.min(axis=0).tolist(), world.max(axis=0).tolist()]
 
 
-def collect_scenes(paths):
+def collect_scenes(paths, *, view_overrides=None):
     """Copy native display resources once and preserve authored ownership paths."""
     resources, resource_lookup, scenes = [], {}, []
     for path in paths:
         path = Path(path).resolve()
         source = json.loads(path.read_text())
+        shots = source.get('shots', {})
+        view_record = None
+        override_path = (view_overrides or {}).get(str(path))
+        if override_path is not None:
+            from tools.rendering.view_overrides import load_view_overrides, apply_view_override
+            patches, identity = load_view_overrides(override_path, shots)
+            shots = {name: apply_view_override(shot, patches.get(name, {}))
+                     for name, shot in shots.items()}
+            view_record = {**identity, 'shot_patches': patches,
+                           'scope': 'Presentation only; original native geometry and placements retained'}
         if source.get('units') != 'mm':
             raise ValueError(f'{path}: this inspector requires explicit mm units')
         archives, local_resources, meshes = {}, {}, []
@@ -109,7 +119,8 @@ def collect_scenes(paths):
             'label': path.parent.name,
             'units': 'mm', 'revision': source.get('revision'),
             'meshes': meshes, 'materials': source['materials'],
-            'shots': source.get('shots', {}), 'source': source.get('source', {}),
+            'shots': shots, 'source': source.get('source', {}),
+            'viewOverrides': view_record,
             'counts': {
                 'parts': len(meshes), 'resources': len(ids),
                 'uniqueTriangles': sum(resources[i]['triangleCount'] for i in ids),
@@ -298,9 +309,9 @@ loadScene(0);
 '''
 
 
-def build(paths, output):
+def build(paths, output, *, view_overrides=None):
     started = time.perf_counter()
-    payload = collect_scenes(paths)
+    payload = collect_scenes(paths, view_overrides=view_overrides)
     if not payload['scenes']:
         raise ValueError('At least one native scene is required')
     title = payload['scenes'][0]['title']
@@ -316,6 +327,8 @@ def build(paths, output):
                'scope': 'Offline inspection delivery from existing native display arrays',
                'new_native_construction': False, 'photoreal_renderer_benchmark': False,
                'external_assets': False}
+    receipt['view_override_sources'] = [scene['viewOverrides'] for scene in payload['scenes']
+                                        if scene.get('viewOverrides') is not None]
     return receipt
 
 

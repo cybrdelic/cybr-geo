@@ -5,6 +5,7 @@ The photographic floor and area emitters belong to the presentation scene.
 """
 from pathlib import Path
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -15,6 +16,8 @@ import numpy as np
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import cad_render_base as base
+sys.path.insert(0,str(HERE.parent))
+from view_overrides import load_view_overrides,apply_view_override
 
 original_material=base.material
 
@@ -55,6 +58,7 @@ def material(name,definition,**kwargs):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--scene',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
     p.add_argument('--shots',nargs='+');p.add_argument('--samples',type=int,default=32);p.add_argument('--width',type=int,default=1600)
+    p.add_argument('--view-overrides',type=Path,help='Presentation-only JSON patches keyed by existing shot names')
     p.add_argument('--height',type=int,default=1400);p.add_argument('--threads',type=int,default=8);p.add_argument('--save-blend',action='store_true')
     p.add_argument('--quick',action='store_true')
     p.add_argument('--clay',action='store_true')
@@ -66,7 +70,10 @@ def main():
     args.python=Path(python)
     args.oidn_root=Path(os.environ.get('CYBR_OIDN_ROOT',str(HERE.parent/'oidn_runtime')));args.keep_buffers=False
     base.material=material
-    start=time.perf_counter();manifest=json.loads(args.scene.read_text());scene=base.setup_scene(args)
+    start=time.perf_counter();scene_bytes=args.scene.read_bytes();manifest=json.loads(scene_bytes)
+    source_scene_sha256=hashlib.sha256(scene_bytes).hexdigest()
+    overrides,override_info=load_view_overrides(args.view_overrides,manifest['shots'])
+    scene=base.setup_scene(args)
     if args.clay:
         manifest['materials']={name:{'color':[.42,.45,.48],'roughness':.6,'metallic':0.}
                                for name in manifest['materials']}
@@ -76,7 +83,8 @@ def main():
     load_seconds=time.perf_counter()-start
     records=[]
     for name in args.shots or manifest['shots']:
-        shot=manifest['shots'][name];tick=time.perf_counter()
+        patch=overrides.get(name,{})
+        shot=apply_view_override(manifest['shots'][name],patch);tick=time.perf_counter()
         visible,transforms=loader.pose(shot)
         camera,target,low,high=base.place_camera(scene,shot,visible,loader.unit)
         scene.camera.data.clip_end=max(scene.camera.data.clip_end,float(max(high-low))*500.)
@@ -99,13 +107,16 @@ def main():
                  'device':'CPU','renderer':'Blender Cycles '+bpy.app.version_string,'threads':args.threads,
                  'setup_seconds':prep,'actual_trace_denoise_and_png_seconds':finish,'geometry_load_seconds':load_seconds,
                  'camera':camera,'lights':lights,'component_count':len(visible),'presentation_transforms':transforms,
-                 'new_product_geometry':0,'geometry_modifiers':[],'source_scene_sha256':base.digest(args.scene),
+                 'new_product_geometry':0,'geometry_modifiers':[],'source_scene_sha256':source_scene_sha256,
                  'source_geometry_archives':{os.path.relpath(path,args.scene.parent):value for path,value in loader.hashes.items()},
                  'renderer_source_sha256':base.digest(__file__),
                  'image_sha256':base.digest(output),'denoising':denoise_receipt,
                  'material_scope':('Neutral clay override for structural inspection' if args.clay else
                                    'Explicit semantic material roles; procedural grain is appearance only'),
                  'material_mode':'neutral_clay' if args.clay else 'authored_materials'}
+        if override_info:
+            receipt['view_overrides']={**override_info,'shot_patch':patch}
+            receipt['effective_shot']=shot
         base.write_json(args.output/(name+'.json'),receipt);records.append(receipt)
         print('CYBR_RENDER '+json.dumps(receipt),flush=True)
     base.write_json(args.output/'batch.json',{'total_seconds':time.perf_counter()-start,'geometry_load_seconds':load_seconds,'shots':records})

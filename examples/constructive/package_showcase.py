@@ -69,6 +69,8 @@ SOURCE_FILES = (
     'examples/constructive/features/mill_features.py',
     'examples/constructive/qualify_piano_strings.py',
     'tools/rendering/studio.py', 'tools/rendering/cycles/render_examples.py',
+    'tools/rendering/view_overrides.py',
+    'examples/constructive/views/mill_sections.json',
     'tools/rendering/cycles/cad_render_base.py',
     'tools/rendering/cycles/watch_finish.py', 'tools/rendering/cycles/oidn_filter.py',
     'tools/rendering/cycles/tonemap.py',
@@ -312,6 +314,21 @@ def collect_renders(args, models):
                 continue
             if shot not in state['scene'].get('shots', {}):
                 raise ValueError(f'{path}: shot is not declared in the matching native scene')
+            override = receipt.get('view_overrides')
+            if override is not None:
+                from tools.rendering.view_overrides import load_view_overrides, apply_view_override
+                override_path = Path(override['path']).resolve()
+                patches, identity = load_view_overrides(override_path, state['scene']['shots'])
+                patch = patches.get(shot, {})
+                if identity['sha256'] != override.get('sha256') or patch != override.get('shot_patch'):
+                    raise ValueError(f'{path}: presentation override differs from its completed receipt')
+                effective = apply_view_override(state['scene']['shots'][shot], patch)
+                if effective != receipt.get('effective_shot'):
+                    raise ValueError(f'{path}: effective shot differs from its declared presentation override')
+                prior = state.get('view_override_path')
+                if prior is not None and prior != override_path:
+                    raise ValueError(f'{path}: multiple presentation override files for one native state')
+                state['view_override_path'] = override_path
             image = folder / (shot + '.png')
             image_hash = digest(image)
             if image_hash != receipt['image_sha256']:
@@ -426,7 +443,10 @@ def build_geometry_delivery(stage: Path, models):
             copy_file(state['scene_path'], stage / 'evidence' / brand / 'scene_manifests'
                       / state['slug'] / 'scene.json')
         inspector_relative = Path('inspectors') / (brand + '.html')
-        inspector = build([state['scene_path'] for state in model['states']], stage / inspector_relative)
+        views = {str(state['scene_path'].resolve()): state['view_override_path']
+                 for state in model['states'] if state.get('view_override_path')}
+        inspector = build([state['scene_path'] for state in model['states']], stage / inspector_relative,
+                          view_overrides=views)
         inspector['output'] = inspector_relative.as_posix()
         receipts[name] = {'states': state_receipts, 'inspector': inspector}
     return receipts
@@ -598,6 +618,10 @@ def report(provenance, models, geometry, renders, previews, qualifications, batc
              'Image, source-scene and actual native-array hashes were matched to their completed receipts during '
              'packaging. This artifact association is output provenance, not a mechanical finalizer. '
              'No native construction or rendering is performed by this delivery generator.', '',
+             'Explicit presentation overrides change cameras, lighting or visible selections while '
+             'retaining the completed native scene and arrays. Their file hashes, exact patches and '
+             'effective views are recorded in the render receipts and also applied to the corresponding '
+             'offline inspector views. Isolating a subassembly does not create new product geometry.', '',
              '[Source/environment provenance](provenance.json) records Python and native-package '
              'versions, the finite source inventory, and the packaging tool hashes. '
              'The repository supplies the source; no vendored or duplicate source tree is bundled.', '',
