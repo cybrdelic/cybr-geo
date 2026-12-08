@@ -1,0 +1,18 @@
+{
+  "headphones": {
+    "qualified_authoring_constructor_sha256": "ede69c36a23b2277f17c5b6a83368d49b437e57ce2a04360e08b799bc4a93ac4",
+    "integrated_constructor_sha256": "c01160ba6b70fb91750cc324edb1c6b8d68e8b401a91dc47e0c37e318879b36a",
+    "qualified_authoring_program_sha256": "f0979e1c6bf709c03d5a96a9d6a80a9454dee6b07bbd5dbf66de5aaa0847506a",
+    "integrated_program_sha256": "dce3b19314e784b47a2aea51825c251401b5932f4f6f8efd207c760a20802057",
+    "code_adaptation": "Exact import-path substitutions only. Product-specific modules moved into examples; general constructors and Part/Bundle come from installed cybrgeo.",
+    "native_measurement_origin": "Final measurements generated separately by the repository runner."
+  },
+  "umbrella": {
+    "qualified_authoring_constructor_sha256": "23295d0217918eef59ba7f7c98b5f84ccd3132677b2eadb69e99e8ab2916b91b",
+    "integrated_constructor_sha256": "87e608f76a60c8854cb1ea0d054e37e666d036b35c3112bacdc02c348d51a0a6",
+    "qualified_authoring_program_sha256": "cafce07af26f9c9471f10991f3d6708f0e04db60761a9b5d4133b7965e658e5c",
+    "integrated_program_sha256": "226c78d1b6e6a5175a75b126d874350f27034ba930987fb1658b92e8eb7d0e43",
+    "code_adaptation": "Exact import-path substitutions only. Product-specific modules moved into examples; general constructors and Part/Bundle come from installed cybrgeo.",
+    "native_measurement_origin": "Final measurements generated separately by the repository runner."
+  }
+}

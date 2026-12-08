@@ -1,0 +1,853 @@
+{
+  "date_utc": "2026-12-08",
+  "purpose": "Completed native build, display, explicit export and resident preview measurements for original native examples. Full-quality studio rendering is measured separately in delivered per-image receipts.",
+  "environment": {
+    "python": "3.12.16",
+    "python_executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "package_versions": {
+      "cybr-geo-core-experiment": "0.1.0",
+      "cadquery": "2.7.0",
+      "cadquery-ocp": "7.8.1.1.post1",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "Pillow": "13.0.0",
+      "oidn": null
+    },
+    "scope": "Observed Python environment; actual Blender version comes from render receipts."
+  },
+  "source_sha256": {
+    "pyproject.toml": "65eba20be92d7de46bd5dc21696ff467116e2668e7378d469d5ad53cfe789cbe",
+    "cybrgeo/__init__.py": "50ff82ac94e41bbb98f7735440ee52534470406bc214d549c960e255afe3081a",
+    "cybrgeo/solid.py": "2659b9ee0953636a0fb4b5dffc9c13ab23edcc6f73ccf1026f1927f857013bf7",
+    "cybrgeo/detail_features.py": "6f75b9557d88e081e0bb430a07c4ce66fdfa9d8ad879a3a9af291b7607a55c98",
+    "cybrgeo/interface_graph.py": "882bea138f13c265be35036dbbe6e469d458be0fef55ad5648e8dc0f21ac5a8c",
+    "cybrgeo/presentation.py": "2bb02383db6d64f8ecdc0d39d53d37695c71fc098ff1e0e0ce75b4d7939b3356",
+    "cybrgeo/detail_scene.py": "320c8037cdd4f5406dcebe4d304dbcd0b289b805764b5cbd5ca85a831fdefe5c",
+    "cybrgeo/sweep_display.py": "9641232ee6851d8db366f9b38e30c56689d8ca5a71754e969715929f00eabc3d",
+    "examples/constructive/api.py": "a0a30aed307c0f540a6092942ce2ba8c56d6e71816206d01a884ddbd1738eb53",
+    "examples/constructive/run.py": "48617fa2a66e30868bca210bdcf8c2d4f457ae005141c77cbda0866f8d7af6d1",
+    "examples/constructive/headphones.py": "dce3b19314e784b47a2aea51825c251401b5932f4f6f8efd207c760a20802057",
+    "examples/constructive/umbrella.py": "226c78d1b6e6a5175a75b126d874350f27034ba930987fb1658b92e8eb7d0e43",
+    "examples/constructive/features/headphone_features.py": "c01160ba6b70fb91750cc324edb1c6b8d68e8b401a91dc47e0c37e318879b36a",
+    "examples/constructive/features/umbrella_features.py": "87e608f76a60c8854cb1ea0d054e37e666d036b35c3112bacdc02c348d51a0a6",
+    "tools/rendering/studio.py": "568602cc179005e477868397bad1d88530bd76cdf53cb20f9c0534b37fad9e97",
+    "tools/rendering/cycles/render_examples.py": "b09062277f40c8afb90c4185626a5d85eaac33b8b90ce995b528611546b892ad",
+    "tools/rendering/cycles/cad_render_base.py": "d16f26fb5c0013af8cb87ed6c3ab4f78c4d3f2334689e598545e765714dc56b2",
+    "tools/rendering/cycles/watch_finish.py": "0c3a88a0ce7c970cd2cab02aa9d33c3a6c1ae59123ad5a9e171f9a88a4d487f2",
+    "tools/rendering/cycles/oidn_filter.py": "13655a9b85e87dea193044766d19dcd4def291913a13e75eb7eeebdb3a7c4b97",
+    "tools/rendering/cycles/tonemap.py": "97cc62e5047761bda7f0614967ae3ef7d31ff3425d49eeaaa75873a7339452b7",
+    "tools/rendering/preview/local_delivery.py": "8ce4ea5dca54f875464d3b436d2d104869d194b5b7be01397d6420d3014fa8b8",
+    "tools/rendering/preview/render_preview.py": "ef4c7eaae7cc2867316b0f941dc467c834d688b38f42328ca8af9c0d652c3f5e",
+    "tools/rendering/preview/renderer.hpp": "d54b815ca5d35bbcb7aca553d52036f9a26e93d9ec80f15808c4c06f390ba7c3",
+    "tools/rendering/preview/renderer_embree.cpp": "000e1e252ac8a27d9234707daf08e60191dc0a78d728b5d9063844efa227dd09",
+    "tools/rendering/preview/render_main.cpp": "79c65a8e558c118cd399b088013bcd22b70028ba74cbf642404ae99aed7a3255",
+    "tools/rendering/preview/Makefile": "10ef39650a9a06ffef62911753f4cb21f400da31291bcb18b92454a25648b6dd"
+  },
+  "models": {
+    "headphones": {
+      "title": "AURIS / Native compound-shell wired headphones",
+      "native_construction_seconds": 12.937752616999205,
+      "initial_display_seconds": 24.40780403499957,
+      "geometry": {
+        "component_occurrences": 82,
+        "native_definition_objects": 42,
+        "display_resources": 42,
+        "display_triangles": 713738,
+        "resident_display_bytes": 20874288,
+        "scene_and_array_serialization_seconds": 0.05192890900070779,
+        "step_seconds": 0.8379767289989104,
+        "scene_sha256": "5a6928e1d1a0b4c1bba024faf99c52800b361270e48263476eb59126a34517ae",
+        "arrays_sha256": "16ad9722c4d8358b842c72857f14d0be872a0f8040b538fe8f51a990f3b39a60"
+      },
+      "whole_native_job_including_requested_edits_sections_exports_and_previews_seconds": 67.70753014599904,
+      "resident_preview": {
+        "median_warm_request_through_png_seconds": 0.3431677579974348,
+        "warm_observations_seconds": [
+          0.4000472080006148,
+          0.3431677579974348,
+          0.3290172010019887
+        ],
+        "quality": "1024x768,4samples,3bounces,reduced-material CPU preview; not photographic quality",
+        "initial_conversion_seconds": 0.2637327289994573,
+        "process_startup_seconds": 0.774618637002277
+      },
+      "edits": [
+        {
+          "name": "vent_rows_5_to_7",
+          "kind": "native_geometry",
+          "native_seconds": 3.4822431839966157,
+          "display_seconds": 2.0828838820016244,
+          "native_through_preview_png_seconds": 6.0437376809968555,
+          "renderer_geometry_instances": 10,
+          "new_display_resources": 5
+        },
+        {
+          "name": "cushion_depth_24_to_27",
+          "kind": "native_geometry",
+          "native_seconds": 2.799014714000805,
+          "display_seconds": 0.9589301610030816,
+          "native_through_preview_png_seconds": 4.262374775003991,
+          "renderer_geometry_instances": 6,
+          "new_display_resources": 3
+        },
+        {
+          "name": "cup_swivel_0_to_6",
+          "kind": "kinematic",
+          "native_seconds": 0.0030322849997901358,
+          "display_seconds": 0.0002374219984631054,
+          "native_through_preview_png_seconds": 0.3700258980024955,
+          "renderer_geometry_instances": 0,
+          "new_display_resources": 0
+        }
+      ],
+      "legacy_entry_point_calls": {
+        "Assembly.build": 0,
+        "assembly._check": 0,
+        "Graph.build": 0
+      },
+      "limits": {
+        "feature_scopes": {
+          "headband": {
+            "path": [
+              "headphones",
+              "headband"
+            ],
+            "max_parts": 2,
+            "chord_mm": 0.055,
+            "angle_radians": 0.12
+          },
+          "right.cup": {
+            "path": [
+              "headphones",
+              "right",
+              "cup"
+            ],
+            "max_parts": 5,
+            "chord_mm": 0.055,
+            "angle_radians": 0.12
+          },
+          "right.baffle": {
+            "path": [
+              "headphones",
+              "right",
+              "baffle"
+            ],
+            "max_parts": 2,
+            "chord_mm": 0.055,
+            "angle_radians": 0.12
+          },
+          "right.cushion": {
+            "path": [
+              "headphones",
+              "right",
+              "cushion"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.055,
+            "angle_radians": 0.12
+          },
+          "right.driver": {
+            "path": [
+              "headphones",
+              "right",
+              "driver"
+            ],
+            "max_parts": 17,
+            "chord_mm": 0.025,
+            "angle_radians": 0.12
+          },
+          "right.yoke": {
+            "path": [
+              "headphones",
+              "right",
+              "yoke"
+            ],
+            "max_parts": 13,
+            "chord_mm": 0.025,
+            "angle_radians": 0.12
+          },
+          "left.cup": {
+            "path": [
+              "headphones",
+              "left",
+              "cup"
+            ],
+            "max_parts": 5,
+            "chord_mm": 0.055,
+            "angle_radians": 0.12
+          },
+          "left.baffle": {
+            "path": [
+              "headphones",
+              "left",
+              "baffle"
+            ],
+            "max_parts": 2,
+            "chord_mm": 0.055,
+            "angle_radians": 0.12
+          },
+          "left.cushion": {
+            "path": [
+              "headphones",
+              "left",
+              "cushion"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.055,
+            "angle_radians": 0.12
+          },
+          "left.driver": {
+            "path": [
+              "headphones",
+              "left",
+              "driver"
+            ],
+            "max_parts": 17,
+            "chord_mm": 0.025,
+            "angle_radians": 0.12
+          },
+          "left.yoke": {
+            "path": [
+              "headphones",
+              "left",
+              "yoke"
+            ],
+            "max_parts": 13,
+            "chord_mm": 0.025,
+            "angle_radians": 0.12
+          }
+        },
+        "native_geometry": "Original native shell lofts, cushion skins, receivers, diaphragm corrugations, true threads and copper coil",
+        "functional_scope": "Received driver baffles, captured cushions, retained cup pivots, band clevis clamps and passive dual-input terminals",
+        "external_boundary": "Two electrical input pins per earcup; amplifier and detachable harness are outside the model",
+        "not_qualified": [
+          "acoustic frequency response",
+          "magnetic field",
+          "coil impedance and power",
+          "foam comfort",
+          "skin deformation",
+          "strength or fatigue"
+        ],
+        "motion_interval_deg": [
+          -6.0,
+          6.0
+        ],
+        "display_scope": "Native BRep face tessellation plus same-OCCT-curve sampled display for complete native copper sweeps",
+        "assembly_state": "Installed flexible cushions and screen; spring-band clevis clamps tightened at baseline height",
+        "maximum_requested_geometry_update_instances": 10
+      },
+      "hardware": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.16",
+        "logical_cpus": 9,
+        "gpu_used": false
+      }
+    },
+    "umbrella": {
+      "title": "PLUVIA / Eight-gore engineered umbrella",
+      "native_construction_seconds": 47.085127884998656,
+      "initial_display_seconds": 12.320506424999621,
+      "geometry": {
+        "component_occurrences": 88,
+        "native_definition_objects": 17,
+        "display_resources": 17,
+        "display_triangles": 276235,
+        "resident_display_bytes": 7723764,
+        "scene_and_array_serialization_seconds": 0.02875100999881397,
+        "step_seconds": 0.6078002649992413,
+        "scene_sha256": "4f9553d5e3df097d385405b22ad7bf290e98d104d5a7c9d9881ca143ce4b0391",
+        "arrays_sha256": "c6b0f8a5eb0b52f712e1172b9e5838b3e191f7a9ac9137020916d4a395ebbbe2"
+      },
+      "whole_native_job_including_requested_edits_sections_exports_and_previews_seconds": 72.26639511100075,
+      "resident_preview": {
+        "median_warm_request_through_png_seconds": 0.5432681109996338,
+        "warm_observations_seconds": [
+          0.5161899619997712,
+          0.561307042997214,
+          0.5432681109996338
+        ],
+        "quality": "1024x768,4samples,3bounces,reduced-material CPU preview; not photographic quality",
+        "initial_conversion_seconds": 0.24589132199980668,
+        "process_startup_seconds": 0.9081465919989569
+      },
+      "edits": [
+        {
+          "name": "radial_seal_thickness_0_5_to_0_7_mm",
+          "kind": "native_geometry",
+          "native_seconds": 1.0207280819995503,
+          "display_seconds": 0.017225176001375075,
+          "native_through_preview_png_seconds": 1.6298519379997742,
+          "renderer_geometry_instances": 8,
+          "new_display_resources": 1
+        },
+        {
+          "name": "hook_grip_radius_14_to_16_mm",
+          "kind": "native_geometry",
+          "native_seconds": 0.4367221399988921,
+          "display_seconds": 1.995042957001715,
+          "native_through_preview_png_seconds": 3.0418039970027166,
+          "renderer_geometry_instances": 2,
+          "new_display_resources": 2
+        }
+      ],
+      "legacy_entry_point_calls": {
+        "Assembly.build": 0,
+        "assembly._check": 0,
+        "Graph.build": 0
+      },
+      "limits": {
+        "feature_scopes": {
+          "shaft": {
+            "path": [
+              "umbrella",
+              "shaft",
+              "shaft"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "crown": {
+            "path": [
+              "umbrella",
+              "crown",
+              "crown"
+            ],
+            "max_parts": 2,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "runner": {
+            "path": [
+              "umbrella",
+              "runner",
+              "runner"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "handle": {
+            "path": [
+              "umbrella",
+              "handle",
+              "handle"
+            ],
+            "max_parts": 2,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "gore.0": {
+            "path": [
+              "umbrella",
+              "gore",
+              "gore.0"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.18,
+            "angle_radians": 0.12
+          },
+          "seam.0": {
+            "path": [
+              "umbrella",
+              "seam",
+              "seam.0"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "rib.0": {
+            "path": [
+              "umbrella",
+              "rib",
+              "rib.0"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "link.0": {
+            "path": [
+              "umbrella",
+              "link",
+              "link.0"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "tip.0": {
+            "path": [
+              "umbrella",
+              "tip",
+              "tip.0"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "pins.0": {
+            "path": [
+              "umbrella",
+              "pins",
+              "pins.0"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "gore.1": {
+            "path": [
+              "umbrella",
+              "gore",
+              "gore.1"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.18,
+            "angle_radians": 0.12
+          },
+          "seam.1": {
+            "path": [
+              "umbrella",
+              "seam",
+              "seam.1"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "rib.1": {
+            "path": [
+              "umbrella",
+              "rib",
+              "rib.1"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "link.1": {
+            "path": [
+              "umbrella",
+              "link",
+              "link.1"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "tip.1": {
+            "path": [
+              "umbrella",
+              "tip",
+              "tip.1"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "pins.1": {
+            "path": [
+              "umbrella",
+              "pins",
+              "pins.1"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "gore.2": {
+            "path": [
+              "umbrella",
+              "gore",
+              "gore.2"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.18,
+            "angle_radians": 0.12
+          },
+          "seam.2": {
+            "path": [
+              "umbrella",
+              "seam",
+              "seam.2"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "rib.2": {
+            "path": [
+              "umbrella",
+              "rib",
+              "rib.2"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "link.2": {
+            "path": [
+              "umbrella",
+              "link",
+              "link.2"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "tip.2": {
+            "path": [
+              "umbrella",
+              "tip",
+              "tip.2"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "pins.2": {
+            "path": [
+              "umbrella",
+              "pins",
+              "pins.2"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "gore.3": {
+            "path": [
+              "umbrella",
+              "gore",
+              "gore.3"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.18,
+            "angle_radians": 0.12
+          },
+          "seam.3": {
+            "path": [
+              "umbrella",
+              "seam",
+              "seam.3"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "rib.3": {
+            "path": [
+              "umbrella",
+              "rib",
+              "rib.3"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "link.3": {
+            "path": [
+              "umbrella",
+              "link",
+              "link.3"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "tip.3": {
+            "path": [
+              "umbrella",
+              "tip",
+              "tip.3"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "pins.3": {
+            "path": [
+              "umbrella",
+              "pins",
+              "pins.3"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "gore.4": {
+            "path": [
+              "umbrella",
+              "gore",
+              "gore.4"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.18,
+            "angle_radians": 0.12
+          },
+          "seam.4": {
+            "path": [
+              "umbrella",
+              "seam",
+              "seam.4"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "rib.4": {
+            "path": [
+              "umbrella",
+              "rib",
+              "rib.4"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "link.4": {
+            "path": [
+              "umbrella",
+              "link",
+              "link.4"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "tip.4": {
+            "path": [
+              "umbrella",
+              "tip",
+              "tip.4"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "pins.4": {
+            "path": [
+              "umbrella",
+              "pins",
+              "pins.4"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "gore.5": {
+            "path": [
+              "umbrella",
+              "gore",
+              "gore.5"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.18,
+            "angle_radians": 0.12
+          },
+          "seam.5": {
+            "path": [
+              "umbrella",
+              "seam",
+              "seam.5"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "rib.5": {
+            "path": [
+              "umbrella",
+              "rib",
+              "rib.5"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "link.5": {
+            "path": [
+              "umbrella",
+              "link",
+              "link.5"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "tip.5": {
+            "path": [
+              "umbrella",
+              "tip",
+              "tip.5"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "pins.5": {
+            "path": [
+              "umbrella",
+              "pins",
+              "pins.5"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "gore.6": {
+            "path": [
+              "umbrella",
+              "gore",
+              "gore.6"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.18,
+            "angle_radians": 0.12
+          },
+          "seam.6": {
+            "path": [
+              "umbrella",
+              "seam",
+              "seam.6"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "rib.6": {
+            "path": [
+              "umbrella",
+              "rib",
+              "rib.6"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "link.6": {
+            "path": [
+              "umbrella",
+              "link",
+              "link.6"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "tip.6": {
+            "path": [
+              "umbrella",
+              "tip",
+              "tip.6"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "pins.6": {
+            "path": [
+              "umbrella",
+              "pins",
+              "pins.6"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "gore.7": {
+            "path": [
+              "umbrella",
+              "gore",
+              "gore.7"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.18,
+            "angle_radians": 0.12
+          },
+          "seam.7": {
+            "path": [
+              "umbrella",
+              "seam",
+              "seam.7"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "rib.7": {
+            "path": [
+              "umbrella",
+              "rib",
+              "rib.7"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "link.7": {
+            "path": [
+              "umbrella",
+              "link",
+              "link.7"
+            ],
+            "max_parts": 1,
+            "chord_mm": 0.07,
+            "angle_radians": 0.12
+          },
+          "tip.7": {
+            "path": [
+              "umbrella",
+              "tip",
+              "tip.7"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          },
+          "pins.7": {
+            "path": [
+              "umbrella",
+              "pins",
+              "pins.7"
+            ],
+            "max_parts": 3,
+            "chord_mm": 0.035,
+            "angle_radians": 0.12
+          }
+        },
+        "functional_scope": "Shared open rib meridian, fixed-length received stretchers, solved runner height, captured shaft latch, real canopy tip and crown receivers, common-thread hook and finial",
+        "native_geometry": "Original native solids; no product imports or image generation",
+        "assembly_state": "Fully open design state; installed swaged rivets and cured tip bond",
+        "not_qualified": [
+          "Folding trajectory or cloth dynamics",
+          "Spring force or fatigue",
+          "Adhesive strength",
+          "Wind resistance",
+          "Waterproofing",
+          "Wood strength or fastener preload"
+        ],
+        "maximum_requested_geometry_instances": 8,
+        "fixed_instance_domain": 88,
+        "larger_geometry_edit": {
+          "parameter": "gore_spec.fullness",
+          "example_mm": [
+            4.0,
+            6.0
+          ],
+          "affected_occurrences": 42,
+          "delivery": "New full initial delivery required; exceeds32-instance resident geometry packet"
+        }
+      },
+      "hardware": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.16",
+        "logical_cpus": 9,
+        "gpu_used": false
+      }
+    }
+  }
+}

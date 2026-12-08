@@ -19,8 +19,8 @@ class Example:
 MATERIALS = {
  'headphone_shell': {'color':[.52,.49,.43], 'roughness':.32, 'metallic':.15, 'coat':.12},
  'acoustic_fabric': {'color':[.025,.029,.034], 'roughness':.85, 'metallic':0., 'sheen':.25, 'microtexture':{'period_um':170,'height_um':4.0,'roughness_variation':.055}},
- 'fabric_teal': {'color':[.014,.12,.135], 'roughness':.66, 'metallic':0., 'sheen':.35, 'microtexture':{'period_um':230,'height_um':6.0,'roughness_variation':.045}},
- 'fabric_dark': {'color':[.012,.026,.045], 'roughness':.69, 'metallic':0., 'sheen':.3, 'microtexture':{'period_um':230,'height_um':6.0,'roughness_variation':.045}},
+ 'fabric_teal': {'color':[.014,.12,.135], 'roughness':.66, 'metallic':0., 'sheen':.08, 'microtexture':{'period_um':230,'height_um':6.0,'roughness_variation':.045}},
+ 'fabric_dark': {'color':[.012,.026,.045], 'roughness':.69, 'metallic':0., 'sheen':.06, 'microtexture':{'period_um':230,'height_um':6.0,'roughness_variation':.045}},
  'pen_lacquer': {'color':[.007,.055,.044], 'roughness':.17, 'metallic':0., 'coat':.55, 'coat_roughness':.13, 'microtexture':{'period_um':30,'height_um':.06,'roughness_variation':.012}},
  'gold': {'color':[.83,.58,.22], 'roughness':.18, 'metallic':1., 'anisotropy':.18, 'microtexture':{'period_um':18,'height_um':.04,'roughness_variation':.018}},
  'ebonite': {'color':[.018,.012,.008], 'roughness':.32, 'metallic':0.},
