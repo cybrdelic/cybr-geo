@@ -358,12 +358,16 @@ def tip_geometry(s=UmbrellaSpec(),g=GoreSpec()):
     head=head.cut(*[cloth.rotate((0,0,0),(0,0,1),v) for v in (-22.5,22.5)])
     stem=frame(pair.male.shape,origin.toTuple(),(0,0,-1))
     neck=cyl(1.25,.4,(origin.x,0,origin.z))
-    button=head.fuse(stem,neck)
+    # The threaded button requires an accessible driver. The slot stops well
+    # above the cloth-facing receiver and leaves the actual threaded stem intact.
+    slot=cq.Solid.makeBox(6.2,.9,1.15,(origin.x-3.1,-.45,origin.z+2.0))
+    button=head.fuse(stem,neck).cut(slot)
     return {'ferrule':w.call('rib-received ferrule formed below both actual canopy surfaces',lambda:Solid(shell)),
         'bond':w.call('actual cured tip bond received below both canopy surfaces',lambda:Solid(bond)),
         'button':w.call('vertical threaded retaining button received on actual canopy tops',lambda:Solid(button)),
         'evidence':{**w.evidence(),'joint_station':.96,'receiving_radius_mm':2.08,'rib_radius_mm':2.,
             'bond_radial_thickness_mm':.08,'tip_thread':pair.evidence,'screw_axis':[0,0,-1],
+            'button_driver_slot_mm':{'length':6.2,'width':.9,'depth':1.0,'floor_above_thread_origin':2.0},
             'contact_formation':'Both adjacent actual gore faces form lower ferrule; actual gore solids including reinforced hems form upper button; vertical thickness sets stud origin',
             'retention':'Actual common-thread clamp and geometric bond layer; adhesive strength unqualified'}}
 

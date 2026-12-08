@@ -129,3 +129,23 @@ python -m examples.constructive.qualification.headphones --output build/construc
 ```
 
 The preview requires the optional renderer described in `tools/rendering/README.md`.
+
+
+## December 8 source repair after close-up review
+
+The earlier dust cap curved toward the central pole and intruded into it by
+12.986619645 mm³. The old named interface fixtures omitted that relationship.
+`DriverStackInterface` now owns the former rim, cap rise and pole start. The cap
+curves forward from the unchanged diaphragm rim, with a declared 1.5 mm axial
+reservation. The focused `qualification.headphones_cap` fixture measures zero
+common material and 1.507481343 mm minimum separation for this native family.
+It also retains the old profile as a regression demonstration and rejects a
+reversed cap or a pole beginning at the cap rim. This fixture is separate from
+ordinary construction and is not a whole-product acceptance scan.
+
+The native yoke crown now uses tangent cubic bends through its curved regions;
+the receiver legs and tongue keep their shared interfaces. The band nut has
+actual wrench flats, and the head cushion has 0.6 mm native edge returns.
+These repairs do not add components or alter the declared eighty-two-member
+assembly. Earlier packaged media and timings describe the previous source;
+new media must be built from this repaired source before being labeled current.

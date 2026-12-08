@@ -14,8 +14,10 @@ The general modules provide shared helical counterparts, fastening and seal
 families, bounded dependency discovery and local representation delivery.
 Product recipes remain in [examples/constructive](examples/constructive/README.md):
 the VELLUM piston pen, VECTRA H4 hydraulic brake, LUCENT variable diaphragm and
-CALDER formed kettle, AURIS compound-shell headphones and PLUVIA eight-gore
-umbrella. Their sections cut the same native source bodies.
+CALDER formed kettle, AURIS compound-shell headphones, PLUVIA eight-gore
+umbrella, CANTOR88 grand piano and ATLAS640 three-axis mill. Requested native
+inspection states expose the same completed source geometry through named
+cuts or isolated mechanism subsets.
 
 ```sh
 python -m pip install '.[solid]'

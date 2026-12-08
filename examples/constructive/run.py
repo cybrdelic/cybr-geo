@@ -15,6 +15,8 @@ import json
 import os
 from pathlib import Path
 import platform
+import subprocess
+import sys
 import time
 import numpy as np
 from .api import ROOT,MATERIALS
@@ -38,6 +40,33 @@ def write(path,data):
 
 def digest(path):
     with Path(path).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+
+
+def source_record(module):
+    """Finite imported-source provenance for this requested output job.
+
+    This reads source files, never native parts or pair relationships. Recorded
+    separately from the native-construction timer and the geometry graph.
+    """
+    import cybrgeo
+    paths={Path(__file__).resolve(),Path(module.__file__).resolve(),
+           Path(sys.modules[__package__+'.api'].__file__).resolve()}
+    names=('cybrgeo.solid','cybrgeo.interface_graph','cybrgeo.presentation',
+           'cybrgeo.detail_scene','cybrgeo.detail_features','cybrgeo.sweep_display')
+    for key,value in tuple(sys.modules.items()):
+        if key in names or key.startswith(__package__+'.features.'):
+            filename=getattr(value,'__file__',None)
+            if filename and Path(filename).suffix=='.py':paths.add(Path(filename).resolve())
+    def git(*args):
+        return subprocess.check_output(['git',*args],cwd=ROOT,text=True).strip()
+    return {'repository_revision':git('rev-parse','HEAD'),
+            'repository_branch':git('branch','--show-current'),
+            'source_worktree_status':git('status','--porcelain','--',
+                *(str(p.relative_to(ROOT)) for p in sorted(paths))).splitlines(),
+            'imported_package':str(Path(cybrgeo.__file__).resolve()),
+            'entry_point':str(Path(module.__file__).resolve()),
+            'files':{str(p.relative_to(ROOT)):digest(p) for p in sorted(paths)},
+            'scope':'HEAD is the checkout revision at job start; the finite hash map and worktree status identify actual imported sources, including any local edits. No model acceptance or pair audit.'}
 
 
 @contextmanager
@@ -123,6 +152,7 @@ def cameras(example,instances):
 
 def deliver(example,scene,out,*,step=True):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
+    palette={**MATERIALS,**example.materials}
     start=time.perf_counter();instances=scene.requested_instances();resources={}
     for item in instances:resources[item.resource.identity]=item.resource
     arrays={};records=[]
@@ -137,7 +167,7 @@ def deliver(example,scene,out,*,step=True):
                         'display_evidence':item.resource.evidence})
     np.savez(out/'meshes.npz',**arrays)
     manifest={'schema':'cybrgeo.functional_detail_scene.v1','title':example.title,'units':'mm',
-              'materials':MATERIALS,'meshes':records,'shots':cameras(example,instances),
+              'materials':palette,'meshes':records,'shots':cameras(example,instances),
               'hierarchy':scene.hierarchy(),'revision':scene.revision,
               'source':{'imported_product_geometry':False,'native_geometry_completed':True,
                         'construction':'CYBR typed functional constructors and InterfaceGraph',
@@ -153,7 +183,7 @@ def deliver(example,scene,out,*,step=True):
         for item in instances:
             transform=gp_Trsf();transform.SetValues(*item.matrix[:3,:].ravel().tolist())
             assembly.add(item.resource.owner.shape,name=item.identity.replace('/','__'),
-                         loc=cq.Location(transform),color=cq.Color(*MATERIALS[item.material]['color']))
+                         loc=cq.Location(transform),color=cq.Color(*palette[item.material]['color']))
         exportAssembly(assembly,str(out/(out.name+'.step')))
         step_seconds=time.perf_counter()-tick
     return {'component_occurrences':len(instances),
@@ -164,16 +194,18 @@ def deliver(example,scene,out,*,step=True):
             'scene_sha256':digest(out/'scene.json'),'arrays_sha256':digest(out/'meshes.npz')}
 
 
-def run(name,*,edits=True,inspection=True,step=True,live_preview=False):
+def run(name,*,edits=True,inspection=True,step=True,live_preview=False,output_root=None):
     wall=time.perf_counter();module=importlib.import_module(__package__+'.'+name)
-    out=ROOT/'build'/'constructive'/name
+    out=(Path(output_root) if output_root is not None else ROOT/'build'/'constructive')/name
+    source=source_record(module)
     with construction_measurement() as counters, ExitStack() as cleanup:
         tick=time.perf_counter();example=module.make_example();native_seconds=time.perf_counter()-tick
+        example.materials={**getattr(module,'MATERIALS',{}),**example.materials}
         native_counters=serial(counters)
         print(json.dumps({'model':name,'phase':'native_complete','seconds':native_seconds}),flush=True)
         scene=make_scene(example);first=scene.initialize(example.graph)
         export=deliver(example,scene,out,step=step)
-        result={'name':name,'title':example.title,'complete_native_construction_seconds':native_seconds,
+        result={'name':name,'title':example.title,'source':source,'complete_native_construction_seconds':native_seconds,
                 'native_build_instrumentation':native_counters,'feature_construction':list(example.graph.evaluations),
                 'initial_native_display':first.receipt(),'export':export,
                 'metrics':{k:example.graph[k].metrics for k in example.outputs},
@@ -229,12 +261,14 @@ def run(name,*,edits=True,inspection=True,step=True,live_preview=False):
             for kind in getattr(module,'INSPECTIONS',('section',)):
                 tick=time.perf_counter();view=module.make_inspection(kind=kind,base=example)
                 construction=time.perf_counter()-tick
+                view.materials={**getattr(module,'MATERIALS',{}),**example.materials,**view.materials}
                 display=make_scene(view);delta=display.initialize(view.graph)
                 delivery=deliver(view,display,out/('inspection_'+kind),step=step)
                 result['inspections'].append({'name':kind,'source_native_construction_seconds':construction,
                                               'native_display':delta.receipt(),'export':delivery})
                 write(out/'measurements.json',result)
         result['final_instrumentation']=serial(counters)
+        result['source_unchanged_at_completion']=all(digest(ROOT/p)==h for p,h in source['files'].items())
         result['whole_job_seconds']=time.perf_counter()-wall
         write(out/'measurements.json',result)
     print(json.dumps({'model':name,'completed':True,'native_seconds':native_seconds,
@@ -247,5 +281,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('models',nargs='+');p.add_argument('--no-edits',action='store_true')
     p.add_argument('--no-inspection',action='store_true');p.add_argument('--no-step',action='store_true')
     p.add_argument('--live-preview',action='store_true')
+    p.add_argument('--output-root',type=Path,help='Separate requested output directory; preserves earlier deliveries')
     a=p.parse_args()
-    for name in a.models:run(name,edits=not a.no_edits,inspection=not a.no_inspection,step=not a.no_step,live_preview=a.live_preview)
+    for name in a.models:run(name,edits=not a.no_edits,inspection=not a.no_inspection,step=not a.no_step,live_preview=a.live_preview,output_root=a.output_root)

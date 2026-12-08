@@ -23,6 +23,11 @@ mechanism or claiming a functional relationship.
 - Preserve source and previous good results. Inspect multiple clay views and
   sections of the actual result. Passing tests is not proof of visual quality,
   physical function, structural strength or an “AAA” standard.
+- For large examples, count physical component occurrences and distinct native
+  definitions separately. Repeated fasteners, strings and rolling elements have
+  real roles; arbitrary splitting, decorative duplicates and triangle counts
+  do not demonstrate additional mechanical complexity. Establish the primary
+  form and a representative complete mechanism before expanding repetition.
 - Preserve normals, UVs and correspondence when exporting; verify what the
   receiving renderer actually loads. Keep all deliverables tied to one source
   and core revision. Never present stale media as a new build.

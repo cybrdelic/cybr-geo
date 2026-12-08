@@ -15,7 +15,7 @@ from cybrgeo.solid import _cq
 from ..features.headphone_features import (
     CupSpec,CushionSpec,FitSpec,cup_geometry,baffle_geometry,cushion_geometry,
     driver_geometry,yoke_geometry,headband_geometry,SWIVEL,FEEDTHROUGH,
-    HOUSING_CLAMP,DRIVER_CLAMP,DRIVER_SEAT,BAND,PAD_CAPTURE)
+    HOUSING_CLAMP,DRIVER_CLAMP,DRIVER_SEAT,DRIVER_STACK,BAND,PAD_CAPTURE)
 from cybrgeo.detail_scene import DetailPolicy,representation_arrays
 from ..headphones import make_example,mount
 
@@ -34,6 +34,7 @@ def qualify():
     # Every pair below is a specific receiving, routing or retention relation.
     disjoint('shell / its housing screw 0',cup['shell'].shape,cup['shell_screw_0'].shape)
     disjoint('basket / its driver screw 0',driver['basket'].shape,driver['driver_screw_0'].shape)
+    disjoint('forward dust cap / reserved central pole envelope',driver['dust_cap'].shape,driver['pole'].shape)
     disjoint('baffle / received basket seating annulus',baffle['baffle'].shape,driver['basket'].shape)
     disjoint('baffle / captured diaphragm lip',baffle['baffle'].shape,driver['diaphragm'].shape)
     disjoint('baffle / installed flexible cushion bead',baffle['baffle'].shape,pad['cover'].shape)
@@ -103,7 +104,7 @@ def qualify():
         'feature_member_cap':max(s['max_parts'] for s in example.limits['feature_scopes'].values()),
         'geometry_edits':[cup_edit,pad_edit],'pose_edit':pose_edit,'rejected_inputs':rejected,
         'shared_interfaces':{k:asdict(v) for k,v in [('housing_clamp',HOUSING_CLAMP),('driver_clamp',DRIVER_CLAMP),
-             ('swivel',SWIVEL),('feedthrough',FEEDTHROUGH),('driver_seat',DRIVER_SEAT),('band',BAND),('pad_capture',PAD_CAPTURE)]},
+             ('swivel',SWIVEL),('feedthrough',FEEDTHROUGH),('driver_seat',DRIVER_SEAT),('driver_stack',DRIVER_STACK),('band',BAND),('pad_capture',PAD_CAPTURE)]},
         'not_qualified':['continuous motion interval','contact forces','spring fatigue','bond strength','frequency response','magnetic field']}
 
 

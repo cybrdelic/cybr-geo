@@ -40,6 +40,14 @@ If the runtime is outside the linker search path, provide its actual path as
 The supplied Linux source/build profile does not imply that a native Windows
 port has been tested.
 
+Initial resident delivery shares immutable display definitions by native
+resource and material. Local geometry edits upload new definitions and rebind
+only the declared instances; restoring a retained definition reuses its
+existing geometry. See [shared-delivery evidence and fixture](preview/SHARED_DELIVERY.md).
+The fixed-membership adapter admits at most 32 geometry rebindings/new
+definitions per packet, with a separate explicit budget for retained payload.
+This display cache does not certify native mechanical relationships.
+
 The preview uses RGB GGX/diffuse transport. It explicitly records omitted
 optical and appearance fields, including refraction, anisotropy, coating,
 microtexture, wood finish and fabric sheen. Default measurements use 1024×768,
@@ -60,8 +68,16 @@ python -m tools.rendering.studio --scene build/constructive/iris/scene.json \
 The wrapper passes its Python executable and configured OIDN directory
 explicitly. Use `--oidn-root` for another installation. Direct Blender calls
 must set `CYBR_RENDER_PYTHON` and may set `CYBR_OIDN_ROOT`; there is no hardcoded
-workspace interpreter. Image receipts record actual scene/image hashes,
-settings, setup, geometry loading, tracing, filtering and PNG completion.
+workspace interpreter. Image receipts record the scene, actual loaded native
+array archives, renderer source and finished image hashes, as well as settings,
+setup, geometry loading, tracing, filtering and PNG completion. A scene manifest
+can remain unchanged when its geometry arrays change. The showcase packager
+therefore matches both manifest and array hashes; an earlier render receipt
+without archive hashes needs a new render before inclusion in a current package.
+
+For primary-form inspection, add `--clay` to use neutral rough materials over
+the same geometry. These receipts identify the neutral override explicitly;
+keep inspection images separate from authored-material studio comparisons.
 
 ## Portable displays
 

@@ -1,5 +1,5 @@
 """AURIS: compound-shell, captured-cushion and retained-yoke native families."""
-from dataclasses import dataclass
+from dataclasses import dataclass,asdict
 from functools import lru_cache
 from math import sin,cos,pi,isfinite,sqrt
 from cybrgeo.solid import Solid,_cq
@@ -97,6 +97,35 @@ class DriverSeatInterface:
     diaphragm_plane:float=1.2
 
 @dataclass(frozen=True)
+class DriverStackInterface:
+    """Axial authority for the diaphragm former, forward cap and central pole.
+
+    The cap's entire envelope is in front of the former rim. The pole begins
+    behind that rim by a positive declared axial reservation. This prevents a
+    reversed cap from entering the pole while preserving the diaphragm seat.
+    """
+    former_inner_radius:float=7.35
+    former_wall:float=.20
+    former_front:float=5.5
+    former_rear:float=11.
+    pole_radius:float=7.2
+    pole_front:float=7.
+    pole_rear:float=15.
+    cap_rise:float=2.5
+    cap_wall:float=.15
+    def __post_init__(self):
+        if not (self.former_inner_radius>self.pole_radius>0 and
+                self.former_rear>self.pole_front>self.former_front and
+                self.pole_rear>self.former_rear and
+                0<self.cap_wall<self.cap_rise<self.former_front):
+            raise ValueError('Driver cap must stay forward of its rim and central pole')
+    @property
+    def cap_center(self):return self.former_front-self.cap_rise
+    @property
+    def cap_pole_axial_reservation(self):return self.pole_front-self.former_front
+
+
+@dataclass(frozen=True)
 class BandInterface:
     world_x:float=89.
     pin_z:float=151.
@@ -115,6 +144,7 @@ DRIVER_CLAMP=ClampInterface(5.8)
 SWIVEL=SwivelInterface()
 FEEDTHROUGH=FeedthroughInterface()
 DRIVER_SEAT=DriverSeatInterface()
+DRIVER_STACK=DriverStackInterface()
 PAD_CAPTURE=CushionCaptureInterface()
 BAND=BandInterface()
 
@@ -254,6 +284,20 @@ def cushion_geometry(s=CushionSpec()):
         'not_qualified':['foam pressure','leather strain','snap insertion force','acoustic seal']}}
 
 @lru_cache(maxsize=4)
+def driver_dust_cap(stack=DRIVER_STACK):
+    cq=_cq();r=stack.former_inner_radius;z=stack.cap_center;h=stack.former_front;t=stack.cap_wall
+    return Solid(cq.Workplane('XZ').moveTo(0,z)
+        .threePointArc((r*.7075,z+stack.cap_rise*.2),(r,h)).lineTo(r,h-t)
+        .threePointArc((r*.7075,z+stack.cap_rise*.2-t),(0,z-t)).close().revolve().val())
+
+
+@lru_cache(maxsize=4)
+def driver_pole(stack=DRIVER_STACK):
+    return Solid(cyl(stack.pole_radius,stack.pole_rear-stack.pole_front,stack.pole_front)
+        .fuse(cyl(18.7,.6,stack.pole_rear-.6)))
+
+
+@lru_cache(maxsize=4)
 def driver_geometry():
     cq=_cq();w=_Work(26);h=hardware()
     front=ring(DRIVER_SEAT.radius,24.5,1.5,DRIVER_SEAT.basket_plane);back=cyl(19.,2.,15.)
@@ -266,13 +310,14 @@ def driver_geometry():
     cuts=[frame(h['pair'].female_cutter.shape,(x,y,DRIVER_CLAMP.thread_origin),(0,0,-1)) for x,y in DRIVER_SCREWS]
     cuts.extend(cyl(DRIVER_CLAMP.bore_radius,DRIVER_CLAMP.grip+.2,DRIVER_CLAMP.head_seat-.1,x,y) for x,y in DRIVER_SCREWS)
     basket=w.call('received shared driver clamp threads',lambda:Solid(stock.cut(*cuts)))
-    p=[(7.35,5.5),(7.35,11.0),(7.55,11.0),(7.55,5.5),(9,5.5),(16,4.0),
+    stack=DRIVER_STACK;ri=stack.former_inner_radius;ro=ri+stack.former_wall
+    p=[(ri,stack.former_front),(ri,stack.former_rear),(ro,stack.former_rear),(ro,stack.former_front),(9,stack.former_front),(16,4.0),
        (21,2.2),(22,1.7),(22.6,2.0),(23.2,1.55),(23.8,1.8),(24.2,1.5),(25,1.5),
-       (25,1.2),(24.2,1.2),(23.8,1.5),(23.2,1.25),(22.6,1.7),(22,1.4),(21,1.9),(16,3.7),(9,5.2),(7.35,5.2)]
+       (25,1.2),(24.2,1.2),(23.8,1.5),(23.2,1.25),(22.6,1.7),(22,1.4),(21,1.9),(16,3.7),(9,5.2),(ri,5.2)]
     diaphragm=w.call('corrugated annular diaphragm and integral former',lambda:Solid(lathe(p)))
-    cap=w.call('formed central dust cap',lambda:Solid(cq.Workplane('XZ').moveTo(0,7.6).threePointArc((5.2,7.1),(7.35,5.5)).lineTo(7.35,5.35)
-        .threePointArc((5.2,6.95),(0,7.45)).close().revolve().val()))
-    pole=w.call('central pole with back seating flange',lambda:Solid(cyl(7.2,8.,7.).fuse(cyl(18.7,.6,14.4))))
+    cap=w.call('forward formed central dust cap from shared driver-stack authority',
+        lambda:driver_dust_cap(stack))
+    pole=w.call('central pole with back seating flange',lambda:driver_pole(stack))
     magnet=w.call('annular magnet with voice coil gap',lambda:Solid(ring(16.,8.5,6.4,8.)))
     top_plate=w.call('annular return plate received on magnet',lambda:Solid(ring(16.,8.35,.8,7.2)))
     resin=w.call('coil former bonding layer',lambda:Solid(ring(7.71,7.55,3.,7.)))
@@ -306,6 +351,7 @@ def driver_geometry():
     return {'basket':basket,'diaphragm':diaphragm,'dust_cap':cap,'pole':pole,'magnet':magnet,'return_plate':top_plate,
         'bonding_layer':resin,'voice_coil':coil,**terminals,**leads,**bolts,'display':displays,'evidence':{
         **w.evidence(),'diaphragm_outer_diameter_mm':50.,'native_voice_coil_turns':12,'coil_wire_diameter_mm':.18,
+        'driver_stack_authority':asdict(stack),'cap_pole_axial_reservation_mm':stack.cap_pole_axial_reservation,
         'radial_pole_to_coil_clearance_mm':.51,'radial_coil_to_return_clearance_mm':.46,
         'driver_fastening_authority':'Shared2.5mm helical pair and received basket posts',
         'electrical_boundary':'Two external input pins per earcup; actual copper lead paths connect to voice coil',
@@ -317,10 +363,22 @@ def driver_geometry():
 def yoke_geometry():
     cq=_cq();w=_Work(20);h=hardware()
     xi=SWIVEL.yoke_inner;xo=SWIVEL.yoke_outer
-    outline=[(-xo,-1),(-xo,37),(-36,50),(-19,59),(-7,61),(-7,82),(7,82),(7,61),(19,59),(36,50),(xo,37),(xo,-1),
-             (xi,-1),(xi,36),(33,46),(17,54),(5,56),(-5,56),(-17,54),(-33,46),(-xi,36),(-xi,-1)]
-    wp=cq.Workplane('XY',origin=(0,0,7.)).polyline(outline).close().extrude(6.)
-    body=wp.edges('|Z').fillet(.6).val()
+    # Continuous tangent bends replace the faceted polygon at the cup crown.
+    # Straight receiver legs and the terminal tongue retain their shared seats.
+    edges=[]
+    def line(a,b):edges.append(cq.Edge.makeLine(cq.Vector(a[0],a[1],7.),cq.Vector(b[0],b[1],7.)))
+    def bez(points):edges.append(cq.Edge.makeBezier([cq.Vector(x,y,7.) for x,y in points]))
+    line((-xo,-1),(-xo,35))
+    bez([(-xo,35),(-xo,53),(-24,61),(-7,61)])
+    line((-7,61),(-7,82));line((-7,82),(7,82));line((7,82),(7,61))
+    bez([(7,61),(24,61),(xo,53),(xo,35)])
+    line((xo,35),(xo,-1));line((xo,-1),(xi,-1));line((xi,-1),(xi,35))
+    bez([(xi,35),(xi,49),(22,56),(5,56)])
+    line((5,56),(-5,56))
+    bez([(-5,56),(-22,56),(-xi,49),(-xi,35)])
+    line((-xi,35),(-xi,-1));line((-xi,-1),(-xo,-1))
+    body=cq.Solid.extrudeLinear(cq.Wire.assembleEdges(edges),[],(0,0,6.))
+    body=cq.Workplane(obj=body).edges('|Z').fillet(.6).val()
     disks=[frame(cyl(5.5,SWIVEL.yoke_width),(side*SWIVEL.yoke_inner,0,SWIVEL.axis_z),(side,0,0),(0,1,0)) for side in (-1,1)]
     body=w.call('native fork with received pivot seats and band tongue',lambda:body.fuse(*disks))
     cuts=[frame(cyl(SWIVEL.bore_radius,SWIVEL.yoke_width+.5),(side*(SWIVEL.yoke_inner-.25),0,SWIVEL.axis_z),(side,0,0),(0,1,0)) for side in (-1,1)]
@@ -332,12 +390,16 @@ def yoke_geometry():
     pivotwashers.update({f'band_thrust_washer_{i}':Solid(frame(washer(3.,1.7,BAND.side_thrust).shape,(side*BAND.tongue_half_width,75.,10),(side,0,0),(0,1,0))) for i,side in enumerate((-1,1))})
     origin=(-14.6,75.,10)
     bolts={'band_bolt':Solid(frame(h['band_bolt'].shape,origin,(1,0,0),(0,1,0))),
-        'band_nut':Solid(frame(h['pivot_pair'].female.shape,origin,(1,0,0),(0,1,0))),
+        'band_nut':Solid(frame(h['pivot_pair'].female.shape.intersect(
+            cq.Workplane('XY').polygon(6,2*h['pivot_spec'].sleeve_outer_radius).extrude(h['pivot_spec'].length).val()),
+            origin,(1,0,0),(0,1,0))),
         'band_washer_left':Solid(frame(washer(3.,1.7,.6).shape,(-11.6,75.,10),(1,0,0),(0,1,0))),
         'band_washer_right':Solid(frame(washer(3.,1.7,.6).shape,(11.,75.,10),(1,0,0),(0,1,0)))}
     return {'yoke':yoke,**pivots,**pivotwashers,**bolts,'evidence':{**w.evidence(),
         'cup_pivot_axis_local':'X through y0,z10','band_pivot_local_yz_mm':[75.,10.],
-        'fork_gap_mm':80.3,'native_pivot_screw_threads':True,'height_slot_travel_mm':6.}}
+        'fork_gap_mm':80.3,'native_pivot_screw_threads':True,'height_slot_travel_mm':6.,
+        'crown_transition':'Native tangent cubic bends with existing shared receiver legs',
+        'band_nut_drive':'Six real wrench flats preserve the common female thread'}}
 
 @lru_cache(maxsize=4)
 def headband_geometry():
@@ -357,10 +419,12 @@ def headband_geometry():
             cq.Solid.makeBox(3.4,24,BAND.travel,(side*BAND.world_x-1.7,-12,BAND.pin_z)))
         cutters.append(cutter)
     metal=w.call('continuous spring band and shared terminal clevis stock',lambda:Solid(spring.fuse(*shoes).cut(*cutters)))
-    cushion=w.call('native arched inner headband cushion',lambda:Solid(cq.Workplane('XZ',origin=(0,12.5,151))
-        .ellipse(87,102).ellipse(82,97).extrude(25.).val().cut(cq.Solid.makeBox(400,100,318,(-200,-50,-149.)))))
+    cushion_blank=cq.Workplane('XZ',origin=(0,12.5,151)).ellipse(87,102).ellipse(82,97).extrude(25.).val().cut(
+        cq.Solid.makeBox(400,100,318,(-200,-50,-149.)))
+    cushion=w.call('native arched headband cushion with formed edge returns',
+        lambda:Solid(cq.Workplane(obj=cushion_blank).edges().fillet(.6).val()))
     return {'spring':metal,'cushion':cushion,'evidence':{**w.evidence(),
-        'spring_width_mm':22.,'spring_radial_profile_offset_mm':3.,'terminal_ear_inner_y_mm':7.2,
+        'spring_width_mm':22.,'cushion_native_edge_radius_mm':.6,'spring_radial_profile_offset_mm':3.,'terminal_ear_inner_y_mm':7.2,
         'terminal_ear_outer_y_mm':11.,'retained_yoke_pin_z_mm':151.,'height_slot_interval_z_mm':[151.,157.],
         'not_qualified':['spring stress','head contact pressure','clamp slip load','fatigue']}}
 

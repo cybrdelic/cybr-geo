@@ -76,3 +76,14 @@ python -m examples.constructive.qualification.umbrella_linkage
 ```
 
 The preview requires the optional renderer described in `tools/rendering/README.md`.
+
+
+## December 8 tip fastener repair
+
+The threaded canopy button now includes an accessible native slotted drive:
+6.2 mm long, 0.9 mm wide and 1.0 mm deep. Its floor remains 2.0 mm above the
+shared thread origin, preserving the canopy-facing receiver and threaded stem.
+The local native fixture constructs the actual tip family, requires one solid
+per ferrule, bond and button, and verifies that a sample within the authored
+slot is empty. It is not a new assembly audit. The source repair changes no
+component counts. Earlier render and timing receipts remain historical.

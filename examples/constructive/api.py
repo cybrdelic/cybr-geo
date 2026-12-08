@@ -12,6 +12,7 @@ class Example:
     cameras: dict
     edits: list = field(default_factory=list)
     limits: dict = field(default_factory=dict)
+    materials: dict = field(default_factory=dict)
 
     def parts(self):
         return tuple(p for key in self.outputs for p in self.graph[key].parts)

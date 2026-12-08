@@ -57,6 +57,7 @@ def main():
     p.add_argument('--shots',nargs='+');p.add_argument('--samples',type=int,default=32);p.add_argument('--width',type=int,default=1600)
     p.add_argument('--height',type=int,default=1400);p.add_argument('--threads',type=int,default=8);p.add_argument('--save-blend',action='store_true')
     p.add_argument('--quick',action='store_true')
+    p.add_argument('--clay',action='store_true')
     argv=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
     args=p.parse_args(argv);args.scene=args.scene.resolve();args.output=args.output.resolve();args.output.mkdir(parents=True,exist_ok=True)
     args.threshold=.025;args.seed=83;args.no_microtexture=False
@@ -66,6 +67,9 @@ def main():
     args.oidn_root=Path(os.environ.get('CYBR_OIDN_ROOT',str(HERE.parent/'oidn_runtime')));args.keep_buffers=False
     base.material=material
     start=time.perf_counter();manifest=json.loads(args.scene.read_text());scene=base.setup_scene(args)
+    if args.clay:
+        manifest['materials']={name:{'color':[.42,.45,.48],'roughness':.6,'metallic':0.}
+                               for name in manifest['materials']}
     scene.cycles.max_bounces=10;scene.cycles.diffuse_bounces=3;scene.cycles.glossy_bounces=4;scene.cycles.transmission_bounces=8
     scene.cycles.use_denoising=False
     loader=base.GeometryLoader(scene,manifest,args.scene.parent,args).load()
@@ -96,7 +100,12 @@ def main():
                  'setup_seconds':prep,'actual_trace_denoise_and_png_seconds':finish,'geometry_load_seconds':load_seconds,
                  'camera':camera,'lights':lights,'component_count':len(visible),'presentation_transforms':transforms,
                  'new_product_geometry':0,'geometry_modifiers':[],'source_scene_sha256':base.digest(args.scene),
-                 'image_sha256':base.digest(output),'denoising':denoise_receipt,'material_scope':'Explicit semantic material roles; procedural grain is appearance only'}
+                 'source_geometry_archives':{os.path.relpath(path,args.scene.parent):value for path,value in loader.hashes.items()},
+                 'renderer_source_sha256':base.digest(__file__),
+                 'image_sha256':base.digest(output),'denoising':denoise_receipt,
+                 'material_scope':('Neutral clay override for structural inspection' if args.clay else
+                                   'Explicit semantic material roles; procedural grain is appearance only'),
+                 'material_mode':'neutral_clay' if args.clay else 'authored_materials'}
         base.write_json(args.output/(name+'.json'),receipt);records.append(receipt)
         print('CYBR_RENDER '+json.dumps(receipt),flush=True)
     base.write_json(args.output/'batch.json',{'total_seconds':time.perf_counter()-start,'geometry_load_seconds':load_seconds,'shots':records})

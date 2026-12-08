@@ -1,0 +1,12 @@
+{
+  "schema": "cybrgeo.render_source_association.v1",
+  "scope": "Finite source/array/render association fixture only; no native geometry acceptance or pair audit",
+  "matching_imported_job_sources_accepted": true,
+  "different_imported_job_sources_rejected": true,
+  "matching_geometry_render_accepted": true,
+  "real_prior_and_repaired_manifest_equal": true,
+  "real_prior_and_repaired_arrays_differ": true,
+  "same_manifest_stale_geometry_render_rejected": true,
+  "packager_sha256": "16d0665d103baaa2e9ec992beeb5724eda233b5a02fea9e08ad3caec8cc45424",
+  "renderer_sha256": "ceb7d88dd3cde22837f5049d67fd9e9fa0ae5bf5c19e4d01a2da32f9e9186444"
+}

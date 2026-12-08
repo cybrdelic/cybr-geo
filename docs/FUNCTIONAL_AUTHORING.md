@@ -37,6 +37,18 @@ an explicit local frame. Similarly, a bolt's major-radius smooth grip begins
 at the exact thread end plane; an overlapping construction epsilon can fill
 the last valleys. Native validity alone would not catch either design error.
 
+Keep a receiving envelope separate from the finished perforated member. Cutting
+a collar with an already-bored leg can leave an unwanted plug in the leg's bore;
+cutting a rail seat with the finished drilled rail can leave posts inside its
+mounting holes. Generate the receiver from the owned outside envelope, then
+construct its intended bores, shoulders and retention explicitly.
+
+Construct delicate joined curves and Boolean features in their owned local
+datum, then place the completed member with a rigid transform. In the piano
+string family, this removed an orientation-sensitive junction sliver while
+preserving the exact radii, speaking length, winding and received tail. Keep
+intrinsic native validity active when adopting that construction strategy.
+
 ## Follow the complete functional chain
 
 An installed state includes receiving material, seats and retention. A ring
@@ -66,6 +78,23 @@ its operating slot. Generate the access, or state that the model describes
 an installed state requiring an external forming process. Reserve the local
 motion envelope of connected members together. Independent clearances can
 be plausible while their combined relative travel is impossible.
+
+Large examples need the same ownership rule at their support interfaces. Do
+not position two independently authored components until they appear close.
+Pass their common seat or envelope into both constructors:
+
+| Relationship | Shared construction authority | Geometry that consumes it |
+|---|---|---|
+| Service cover on a lofted casting | Cover plane, stock thickness, perimeter and fastener pattern | Planar casting recess, cover and actual screw receivers |
+| Prop in a pivot fork | Pin axis, eye envelope, shaft width and throat clearance | Prop eye/shaft, fork slot, pin and local mounting stock |
+| Hinge under a raised lid | Actual lid underside, leaf thickness and knuckle axis | Lid receiver, hinge leaves, knuckles and pin |
+| Keyframe or guide rail on a bed | Rail underside, support shoulder and mounting pattern | Bed seating pocket, rail and received mounting members |
+| Damper above a string course | Course count, wire radius, positions and direction | Felt contact/grooves, damper head and guide-wire lane |
+
+A finite development fixture can expose a mistake in one named relationship.
+Its purpose is to repair the shared constructor so subsequent instances inherit
+the correct relationship. It is not a reason to add a model-wide pair scan or
+to claim that the entire product has been mechanically qualified.
 
 ## Use explicit dependencies and atomic publication
 
@@ -180,6 +209,21 @@ at that transition calls for a corrected construction or a supported display
 adapter, not skipped faces. For forming offsets, distinguish a displacement
 along an authored axis from a constant normal offset; claim the one actually
 constructed.
+
+Include the entire counterpart envelope in the authority. A diaphragm cap can
+curve into its central pole even while the coil and surrounding annular gap
+are correctly received. A tool can appear aligned while its shank ends short
+of the collet or its tip enters the table. Derive cap direction, pole end,
+tool engagement and free space from their shared axial intervals; do not
+repair them with independent visual offsets. For furniture and instrument
+mechanisms, key shoulders, hinge knuckles, bridge supports and seating faces
+need the same explicit construction.
+
+Inspect native-kernel defaults when introducing a family. For example, the
+installed CadQuery `Solid.makeSphere` defaults to a hemisphere: a bearing-ball
+constructor must explicitly request the full angular domain. A focused family
+fixture can establish the resulting volume and topology once. This is not a
+reason to append a whole-product audit to every build.
 
 Native kernel validity remains part of each `Solid` construction. Optional
 topology cleanup must not destroy valid small features or become a way to

@@ -104,7 +104,7 @@ struct Triangle {
 struct RTCSceneOwner { RTCScene scene=nullptr; explicit RTCSceneOwner(RTCDevice device):scene(rtcNewScene(device)){if(!scene)throw std::runtime_error("Embree scene allocation failed");} ~RTCSceneOwner(){rtcReleaseScene(scene);} };
 struct RTCDeviceOwner { static RTCDevice shared_device(){static std::shared_ptr<RTCDeviceTy> shared(rtcNewDevice("threads=8"),[](RTCDevice p){if(p)rtcReleaseDevice(p);});if(shared)rtcRetainDevice(shared.get());return shared.get();} RTCDevice device=nullptr; RTCDeviceOwner():device(shared_device()){if(!device)throw std::runtime_error("Embree device creation failed");if(rtcGetDeviceProperty(device,RTC_DEVICE_PROPERTY_VERSION)!=40303)throw std::runtime_error("This delivered backend is qualified with Embree4.3.3");} ~RTCDeviceOwner(){rtcReleaseDevice(device);} };
 struct Geometry {std::shared_ptr<RTCSceneOwner> accelerated;uint64_t id=0,revision=0;MeshData mesh;std::vector<Triangle>tri;BVH bvh;Box bounds;std::vector<uint32_t>instances;};
-struct Instance {uint64_t id=0;uint32_t geometry=0;Transform transform;};
+struct Instance {uint64_t id=0;uint32_t geometry=0;Transform transform;uint32_t geometry_slot=0;};
 struct Hit {float t=INFINITY;Vec3 p,n,gn;uint32_t material=0;int32_t light=-1;bool found=false;};
 uint32_t hash32(uint32_t x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;return x;}
 struct RNG {uint32_t s;explicit RNG(uint32_t x):s(hash32(x)|1u){}float next(){s^=s<<13;s^=s>>17;s^=s<<5;return float(s>>8)*(1.f/16777216.f);}};
@@ -284,12 +284,79 @@ UpdateReceipt Scene::upsert_geometries(std::vector<GeometryUpdate>updates){
  for(const auto&entry:bounds)if(!p->tlas_dirty)receipt.tlas_nodes_refit+=p->tlas.refit(entry.first,p->instance_bounds);
  receipt.blas_geometries_rebuilt=uint32_t(staged.size());receipt.blas_geometries_refit=0;receipt.blas_rebuilt=true;receipt.blas_refit=false;p->triangle_total=p->triangle_total-old_triangles+receipt.triangles;receipt.affected_instances=uint32_t(bounds.size());receipt.scene_revision=++p->revision;receipt.elapsed_ms=ms(start,Clock::now());return receipt;
 }
+UpdateReceipt Scene::update_instances(std::vector<GeometryUpdate>definitions,std::vector<InstanceUpdate>updates){
+ auto start=Clock::now();
+ if(definitions.size()>32||updates.empty()||updates.size()>65536)
+  throw std::invalid_argument("Instance transaction exceeds32 definitions or65536 explicit members");
+ // All IDs, matrices and budgets are admitted before uploading any definition.
+ // Existing definitions are immutable through this API: edits use copy-on-write.
+ std::unordered_map<uint64_t,uint32_t> new_targets;new_targets.reserve(definitions.size());
+ for(size_t k=0;k<definitions.size();k++){
+  auto id=definitions[k].id;
+  if(p->geometry_map.count(id)||!new_targets.emplace(id,uint32_t(p->geometries.size()+k)).second)
+   throw std::invalid_argument("Rebind transaction requires distinct new immutable geometry IDs");
+ }
+ struct Resolved {uint32_t instance,target;Transform transform;bool rebind;};
+ std::vector<Resolved> resolved;resolved.reserve(updates.size());
+ std::unordered_set<uint64_t> seen;seen.reserve(updates.size());
+ std::unordered_map<uint32_t,size_t> incoming;incoming.reserve(definitions.size()+32);
+ std::unordered_set<uint32_t> used_new;used_new.reserve(definitions.size());
+ uint32_t rebound=0,poses=0;
+ auto same=[](Vec3 a,Vec3 b){return a.x==b.x&&a.y==b.y&&a.z==b.z;};
+ for(const auto&u:updates){
+  validate_transform(u.transform);
+  if(!seen.insert(u.id).second)throw std::invalid_argument("Duplicate instance ID in transaction");
+  auto i=p->instance_map.find(u.id);if(i==p->instance_map.end())throw std::invalid_argument("Unknown instance ID in transaction");
+  uint32_t target;auto old=p->geometry_map.find(u.geometry_id);
+  if(old!=p->geometry_map.end())target=old->second;
+  else{auto fresh=new_targets.find(u.geometry_id);if(fresh==new_targets.end())throw std::invalid_argument("Unknown geometry ID in transaction");target=fresh->second;used_new.insert(target);}
+  const auto&previous=p->instances[i->second].transform;
+  if(!same(previous.x,u.transform.x)||!same(previous.y,u.transform.y)||!same(previous.z,u.transform.z)||!same(previous.translation,u.transform.translation))++poses;
+  bool rebind=target!=p->instances[i->second].geometry;
+  if(rebind){if(++rebound>32)throw std::invalid_argument("Instance transaction exceeds32 geometry rebindings");++incoming[target];}
+  resolved.push_back({i->second,target,u.transform,rebind});
+ }
+ if(used_new.size()!=definitions.size())throw std::invalid_argument("Every new definition requires a declared bound instance");
+ // Reserve all membership and dirty-list storage before any publication. A
+ // failed allocation may change capacity, but cannot alter accepted scene data.
+ std::vector<std::vector<uint32_t>> new_members(definitions.size());
+ for(const auto&entry:incoming){
+  if(entry.first<p->geometries.size()){
+   auto&members=p->geometries[entry.first].instances;
+   reserve_growth(members,members.size()+entry.second);
+  }else new_members[entry.first-p->geometries.size()].reserve(entry.second);
+ }
+ reserve_growth(p->dirty_instances,p->dirty_instances.size()+resolved.size());
+ const auto previous_revision=p->revision;const auto first_new=p->geometries.size();
+ UpdateReceipt receipt;
+ // Native geometry validation and BLAS construction are already transactional.
+ // Only fresh IDs are passed here, so no accepted instance can be affected.
+ if(!definitions.empty())receipt=upsert_geometries(std::move(definitions));
+ // From here onward publication performs only noexcept moves, fixed-index
+ // writes and preallocated pushes. No unrelated member list is scanned/copied.
+ for(size_t k=0;k<new_members.size();k++)p->geometries[first_new+k].instances=std::move(new_members[k]);
+ for(const auto&u:resolved){
+  auto&instance=p->instances[u.instance];
+  if(u.rebind){
+   auto&old=p->geometries[instance.geometry].instances;
+   auto last=old.back();old[instance.geometry_slot]=last;p->instances[last].geometry_slot=instance.geometry_slot;old.pop_back();
+   auto&next=p->geometries[u.target].instances;
+   instance.geometry=u.target;instance.geometry_slot=uint32_t(next.size());next.push_back(u.instance);
+  }
+  instance.transform=u.transform;p->instance_bounds[u.instance]=transformed(p->geometries[u.target].bounds,u.transform);
+  p->dirty_instances.push_back(u.instance);
+ }
+ for(const auto&u:resolved)if(!p->tlas_dirty)receipt.tlas_nodes_refit+=p->tlas.refit(u.instance,p->instance_bounds);
+ receipt.geometry_bindings_changed=rebound;receipt.transforms_changed=poses;
+ receipt.affected_instances=uint32_t(resolved.size());receipt.scene_revision=p->revision=previous_revision+1;
+ receipt.elapsed_ms=ms(start,Clock::now());return receipt;
+}
 UpdateReceipt Scene::add_instance(uint64_t id,uint64_t geometry_id,const Transform&t){
- auto start=Clock::now();validate_transform(t);if(p->instance_map.count(id))throw std::invalid_argument("Duplicate instance ID");auto g=p->geometry_map.find(geometry_id);if(g==p->geometry_map.end())throw std::invalid_argument("Unknown geometry ID");uint32_t i=uint32_t(p->instances.size());Box bounds=transformed(p->geometries[g->second].bounds,t);reserve_growth(p->instances,size_t(i)+1);reserve_growth(p->instance_bounds,size_t(i)+1);auto&dependents=p->geometries[g->second].instances;reserve_growth(dependents,dependents.size()+1);if(p->instance_map.size()+1>p->instance_map.bucket_count()*p->instance_map.max_load_factor())p->instance_map.reserve(p->instance_map.size()*2+8);p->instance_map.emplace(id,i);p->instances.push_back({id,g->second,t});p->instance_bounds.push_back(bounds);dependents.push_back(i);p->dirty_instances.push_back(i);p->tlas_dirty=true;UpdateReceipt r;r.scene_revision=++p->revision;r.affected_instances=1;r.elapsed_ms=ms(start,Clock::now());return r;
+ auto start=Clock::now();validate_transform(t);if(p->instance_map.count(id))throw std::invalid_argument("Duplicate instance ID");auto g=p->geometry_map.find(geometry_id);if(g==p->geometry_map.end())throw std::invalid_argument("Unknown geometry ID");uint32_t i=uint32_t(p->instances.size());Box bounds=transformed(p->geometries[g->second].bounds,t);reserve_growth(p->instances,size_t(i)+1);reserve_growth(p->instance_bounds,size_t(i)+1);auto&dependents=p->geometries[g->second].instances;reserve_growth(dependents,dependents.size()+1);if(p->instance_map.size()+1>p->instance_map.bucket_count()*p->instance_map.max_load_factor())p->instance_map.reserve(p->instance_map.size()*2+8);p->instance_map.emplace(id,i);p->instances.push_back({id,g->second,t,uint32_t(dependents.size())});p->instance_bounds.push_back(bounds);dependents.push_back(i);p->dirty_instances.push_back(i);p->tlas_dirty=true;UpdateReceipt r;r.scene_revision=++p->revision;r.affected_instances=1;r.elapsed_ms=ms(start,Clock::now());return r;
 }
 UpdateReceipt Scene::set_transform(uint64_t id,const Transform&t){auto start=Clock::now();validate_transform(t);auto found=p->instance_map.find(id);if(found==p->instance_map.end())throw std::invalid_argument("Unknown instance ID");uint32_t i=found->second;auto&instance=p->instances[i];instance.transform=t;p->dirty_instances.push_back(i);p->instance_bounds[i]=transformed(p->geometries[instance.geometry].bounds,t);UpdateReceipt r;if(!p->tlas_dirty)r.tlas_nodes_refit=p->tlas.refit(i,p->instance_bounds);r.affected_instances=1;r.scene_revision=++p->revision;r.elapsed_ms=ms(start,Clock::now());return r;}
 UpdateReceipt Scene::commit(){auto start=Clock::now();UpdateReceipt r;p->commit_acceleration();if(p->tlas_dirty){p->tlas.build(p->instance_bounds,2);p->tlas_dirty=false;r.tlas_rebuilt=true;}r.scene_revision=p->revision;r.elapsed_ms=ms(start,Clock::now());return r;}
-uint64_t Scene::revision()const{return p->revision;}uint64_t Scene::triangle_count()const{return p->triangle_total;}uint64_t Scene::instance_count()const{return p->instances.size();}
+uint64_t Scene::revision()const{return p->revision;}uint64_t Scene::triangle_count()const{return p->triangle_total;}uint64_t Scene::instance_count()const{return p->instances.size();}uint64_t Scene::geometry_count()const{return p->geometries.size();}
 
 bool Scene::write_binary(const std::string&path,std::string*error)const{try{
  auto parent=std::filesystem::path(path).parent_path();if(!parent.empty())std::filesystem::create_directories(parent);std::ofstream o(path,std::ios::binary);o.write("CYBRSCN1",8);write_u32(o,uint32_t(p->materials.size()));write_u32(o,uint32_t(p->geometries.size()));write_u32(o,uint32_t(p->instances.size()));write_u32(o,uint32_t(p->lights.size()));write_vec(o,p->environment);write_f32(o,p->light_scale);

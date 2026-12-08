@@ -1,0 +1,607 @@
+{
+  "schema": "cybrgeo.shared_resident_delivery.v1",
+  "source_native_arrays": {
+    "scene_sha256": "5a6928e1d1a0b4c1bba024faf99c52800b361270e48263476eb59126a34517ae",
+    "source_component": "left.yoke/left.yoke.band_washer_left",
+    "replacement_component": "left.yoke/left.yoke.pivot_thrust_washer_0",
+    "triangles_per_definition": 840
+  },
+  "functional": {
+    "all_passed": true,
+    "checks": [
+      "One changed instance preserves39 siblings, old normals/materials and presentation transform",
+      "Restore reuses original geometry with zero upload and byte-identical rendered PNG",
+      "Six rejected mixed packets preserve exact scene bytes, revision and continued resident operation",
+      "Shared-target and swapped-tail membership remain correct across partial restores",
+      "Explicit retained payload budget rejects an uncached variant before publication"
+    ],
+    "edit": {
+      "completed_packet_and_resident_update_seconds": 0.0012596849992405623,
+      "geometry_resources_sent": 1,
+      "geometry_instances": [
+        "washer_00000"
+      ],
+      "geometry_rebindings": 1,
+      "cached_resources_reused": 0,
+      "transform_updates": 1,
+      "packet_bytes": 33800,
+      "renderer_responses": [
+        {
+          "event": "instance_group",
+          "elapsed_ms": 0.46575,
+          "affected_instances": 1,
+          "geometry_bindings_changed": 1,
+          "transform_updates": 1,
+          "tlas_nodes_refit": 5,
+          "blas_geometries_rebuilt": 1,
+          "geometry_resources": 3,
+          "unique_triangles": 2520,
+          "scene_revision": 49
+        }
+      ],
+      "resident_cached_resources": 3,
+      "resident_cached_payload_bytes": 101088,
+      "retained_payload_budget_bytes": 536870912,
+      "scope": "Only declared SceneDelta upserts; shared immutable definitions and atomic local rebinding; no whole-scene serialization",
+      "memory_scope": "Display payload budget excludes native BReps, renderer acceleration and staging overhead"
+    },
+    "restore": {
+      "completed_packet_and_resident_update_seconds": 0.00026900800003204495,
+      "geometry_resources_sent": 0,
+      "geometry_instances": [
+        "washer_00000"
+      ],
+      "geometry_rebindings": 1,
+      "cached_resources_reused": 1,
+      "transform_updates": 1,
+      "packet_bytes": 80,
+      "renderer_responses": [
+        {
+          "event": "instance_group",
+          "elapsed_ms": 0.003676,
+          "affected_instances": 1,
+          "geometry_bindings_changed": 1,
+          "transform_updates": 1,
+          "tlas_nodes_refit": 5,
+          "blas_geometries_rebuilt": 0,
+          "geometry_resources": 3,
+          "unique_triangles": 2520,
+          "scene_revision": 50
+        }
+      ],
+      "resident_cached_resources": 3,
+      "resident_cached_payload_bytes": 101088,
+      "retained_payload_budget_bytes": 536870912,
+      "scope": "Only declared SceneDelta upserts; shared immutable definitions and atomic local rebinding; no whole-scene serialization",
+      "memory_scope": "Display payload budget excludes native BReps, renderer acceleration and staging overhead"
+    },
+    "shared_pair": {
+      "completed_packet_and_resident_update_seconds": 0.00037606700061587617,
+      "geometry_resources_sent": 0,
+      "geometry_instances": [
+        "washer_00000",
+        "washer_00007"
+      ],
+      "geometry_rebindings": 2,
+      "cached_resources_reused": 2,
+      "transform_updates": 0,
+      "packet_bytes": 144,
+      "renderer_responses": [
+        {
+          "event": "instance_group",
+          "elapsed_ms": 0.003114,
+          "affected_instances": 2,
+          "geometry_bindings_changed": 2,
+          "transform_updates": 0,
+          "tlas_nodes_refit": 11,
+          "blas_geometries_rebuilt": 0,
+          "geometry_resources": 3,
+          "unique_triangles": 2520,
+          "scene_revision": 51
+        }
+      ],
+      "resident_cached_resources": 3,
+      "resident_cached_payload_bytes": 101088,
+      "retained_payload_budget_bytes": 536870912,
+      "scope": "Only declared SceneDelta upserts; shared immutable definitions and atomic local rebinding; no whole-scene serialization",
+      "memory_scope": "Display payload budget excludes native BReps, renderer acceleration and staging overhead"
+    },
+    "rejected_packets": [
+      {
+        "case": "unknown_instance",
+        "response": "{'event': 'request_error', 'command': 'instance_group', 'error': 'Unknown instance ID in transaction', 'scene_revision': 50, 'geometry_resources': 3}"
+      },
+      {
+        "case": "unknown_geometry",
+        "response": "{'event': 'request_error', 'command': 'instance_group', 'error': 'Unknown geometry ID in transaction', 'scene_revision': 50, 'geometry_resources': 3}"
+      },
+      {
+        "case": "duplicate_instance",
+        "response": "{'event': 'request_error', 'command': 'instance_group', 'error': 'Duplicate instance ID in transaction', 'scene_revision': 50, 'geometry_resources': 3}"
+      },
+      {
+        "case": "too_many_rebindings",
+        "response": "{'event': 'request_error', 'command': 'instance_group', 'error': 'Instance transaction exceeds32 geometry rebindings', 'scene_revision': 50, 'geometry_resources': 3}"
+      },
+      {
+        "case": "invalid_transform",
+        "response": "{'event': 'request_error', 'command': 'instance_group', 'error': 'Renderer requires a finite proper rigid transform', 'scene_revision': 50, 'geometry_resources': 3}"
+      },
+      {
+        "case": "invalid_geometry",
+        "response": "{'event': 'request_error', 'command': 'instance_group', 'error': 'Nonfinite display vertex', 'scene_revision': 50, 'geometry_resources': 3}"
+      }
+    ],
+    "baseline_render": {
+      "backend": "cpu_embree_4_3_3_matched_transport",
+      "width": 320,
+      "height": 240,
+      "requested_spp": 1,
+      "accumulated_spp": 1,
+      "max_bounces": 3,
+      "denoise_iterations": 2,
+      "threads": 8,
+      "history_reset": true,
+      "scene_revision": 48,
+      "unique_triangles": 1680,
+      "instances": 40,
+      "rays": 77443,
+      "acceleration_ms": 5e-05,
+      "trace_ms": 4.269721,
+      "denoise_ms": 0.49288,
+      "encode_write_ms": 4.945181,
+      "total_ms": 25.450829,
+      "under_one_second": true,
+      "output_path": "/workspace/scratch/40da21518fb2/cybr_geo_integration/build/constructive/shared_delivery/functional/resident/baseline.png",
+      "latency_scope": "resident scene commit, buffer preparation, real transport, optional spatial denoise, tone map, lossless PNG encoding and completed local file write; caller construction separately timed",
+      "geometry_authority": "resident source mesh; authoritative CAD provenance supplied by caller; no renderer geometry synthesis",
+      "gpu_executed": false,
+      "command_request_to_image_ms": 25.495165,
+      "request_through_completed_png_seconds": 0.025680359001853503,
+      "png_sha256": "fc61fc40f2280cc27c7cdc163c8d0dd38312b801ecf4328f9bed6b135daa522e",
+      "quality": "Reduced-material preview",
+      "material_scope": "GGX RGB metals/diffuse, area-light shadows, multibounce transport. Refraction, anisotropy and microfinish are omitted, not claimed equivalent to Cycles."
+    },
+    "edited_render": {
+      "backend": "cpu_embree_4_3_3_matched_transport",
+      "width": 320,
+      "height": 240,
+      "requested_spp": 1,
+      "accumulated_spp": 1,
+      "max_bounces": 3,
+      "denoise_iterations": 2,
+      "threads": 8,
+      "history_reset": true,
+      "scene_revision": 49,
+      "unique_triangles": 2520,
+      "instances": 40,
+      "rays": 77426,
+      "acceleration_ms": 0.145215,
+      "trace_ms": 2.446873,
+      "denoise_ms": 0.423897,
+      "encode_write_ms": 2.220056,
+      "total_ms": 5.284033,
+      "under_one_second": true,
+      "output_path": "/workspace/scratch/40da21518fb2/cybr_geo_integration/build/constructive/shared_delivery/functional/resident/edited.png",
+      "latency_scope": "resident scene commit, buffer preparation, real transport, optional spatial denoise, tone map, lossless PNG encoding and completed local file write; caller construction separately timed",
+      "geometry_authority": "resident source mesh; authoritative CAD provenance supplied by caller; no renderer geometry synthesis",
+      "gpu_executed": false,
+      "command_request_to_image_ms": 5.305434,
+      "request_through_completed_png_seconds": 0.005507474001205992,
+      "png_sha256": "e4cdda2365a91697e47d9af2e543864f1394e63cc00173f97e7d72a975b81651",
+      "quality": "Reduced-material preview",
+      "material_scope": "GGX RGB metals/diffuse, area-light shadows, multibounce transport. Refraction, anisotropy and microfinish are omitted, not claimed equivalent to Cycles."
+    },
+    "restored_render": {
+      "backend": "cpu_embree_4_3_3_matched_transport",
+      "width": 320,
+      "height": 240,
+      "requested_spp": 1,
+      "accumulated_spp": 1,
+      "max_bounces": 3,
+      "denoise_iterations": 2,
+      "threads": 8,
+      "history_reset": true,
+      "scene_revision": 50,
+      "unique_triangles": 2520,
+      "instances": 40,
+      "rays": 77443,
+      "acceleration_ms": 0.110354,
+      "trace_ms": 1.622772,
+      "denoise_ms": 0.345762,
+      "encode_write_ms": 1.623614,
+      "total_ms": 3.798213,
+      "under_one_second": true,
+      "output_path": "/workspace/scratch/40da21518fb2/cybr_geo_integration/build/constructive/shared_delivery/functional/resident/restored.png",
+      "latency_scope": "resident scene commit, buffer preparation, real transport, optional spatial denoise, tone map, lossless PNG encoding and completed local file write; caller construction separately timed",
+      "geometry_authority": "resident source mesh; authoritative CAD provenance supplied by caller; no renderer geometry synthesis",
+      "gpu_executed": false,
+      "command_request_to_image_ms": 3.838913,
+      "request_through_completed_png_seconds": 0.0039884750003693625,
+      "png_sha256": "fc61fc40f2280cc27c7cdc163c8d0dd38312b801ecf4328f9bed6b135daa522e",
+      "quality": "Reduced-material preview",
+      "material_scope": "GGX RGB metals/diffuse, area-light shadows, multibounce transport. Refraction, anisotropy and microfinish are omitted, not claimed equivalent to Cycles."
+    }
+  },
+  "scaling": [
+    {
+      "instances": 128,
+      "previous_per_instance": {
+        "conversion_seconds": 0.08961246100079734,
+        "process_to_ready_seconds": 0.13017147399659734,
+        "native_unique_meshes": 128,
+        "native_unique_triangles": 107520,
+        "initial_scene_bytes": 4324456,
+        "VmRSS_bytes": 33959936,
+        "VmHWM_bytes": 33959936,
+        "one_instance_edit": {
+          "completed_packet_and_resident_update_seconds": 0.0018008059996645898,
+          "geometry_resources_sent": 1,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "transform_updates": 0,
+          "packet_bytes": 33732,
+          "renderer_responses": [
+            {
+              "event": "geometry_group",
+              "elapsed_ms": 0.956115,
+              "affected_instances": 1,
+              "tlas_nodes_refit": 7,
+              "blas_geometries_rebuilt": 1,
+              "blas_geometries_refit": 0,
+              "scene_revision": 263
+            }
+          ],
+          "scope": "Only actual SceneDelta upserts; no whole-scene serialization or geometry inference"
+        },
+        "restore": {
+          "completed_packet_and_resident_update_seconds": 0.0012655729951802641,
+          "geometry_resources_sent": 1,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "transform_updates": 0,
+          "packet_bytes": 33732,
+          "renderer_responses": [
+            {
+              "event": "geometry_group",
+              "elapsed_ms": 0.710322,
+              "affected_instances": 1,
+              "tlas_nodes_refit": 7,
+              "blas_geometries_rebuilt": 1,
+              "blas_geometries_refit": 0,
+              "scene_revision": 264
+            }
+          ],
+          "scope": "Only actual SceneDelta upserts; no whole-scene serialization or geometry inference"
+        }
+      },
+      "shared_rebinding": {
+        "conversion_seconds": 0.05195162900054129,
+        "process_to_ready_seconds": 0.006587056996067986,
+        "native_unique_meshes": 2,
+        "native_unique_triangles": 1680,
+        "initial_scene_bytes": 75736,
+        "VmRSS_bytes": 5591040,
+        "VmHWM_bytes": 5591040,
+        "one_instance_edit": {
+          "completed_packet_and_resident_update_seconds": 0.0013275449964567088,
+          "geometry_resources_sent": 1,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "geometry_rebindings": 1,
+          "cached_resources_reused": 0,
+          "transform_updates": 0,
+          "packet_bytes": 33800,
+          "renderer_responses": [
+            {
+              "event": "instance_group",
+              "elapsed_ms": 0.514832,
+              "affected_instances": 1,
+              "geometry_bindings_changed": 1,
+              "transform_updates": 0,
+              "tlas_nodes_refit": 7,
+              "blas_geometries_rebuilt": 1,
+              "geometry_resources": 3,
+              "unique_triangles": 2520,
+              "scene_revision": 137
+            }
+          ],
+          "resident_cached_resources": 3,
+          "resident_cached_payload_bytes": 101088,
+          "retained_payload_budget_bytes": 536870912,
+          "scope": "Only declared SceneDelta upserts; shared immutable definitions and atomic local rebinding; no whole-scene serialization",
+          "memory_scope": "Display payload budget excludes native BReps, renderer acceleration and staging overhead"
+        },
+        "restore": {
+          "completed_packet_and_resident_update_seconds": 0.0002887330047087744,
+          "geometry_resources_sent": 0,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "geometry_rebindings": 1,
+          "cached_resources_reused": 1,
+          "transform_updates": 0,
+          "packet_bytes": 80,
+          "renderer_responses": [
+            {
+              "event": "instance_group",
+              "elapsed_ms": 0.001513,
+              "affected_instances": 1,
+              "geometry_bindings_changed": 1,
+              "transform_updates": 0,
+              "tlas_nodes_refit": 7,
+              "blas_geometries_rebuilt": 0,
+              "geometry_resources": 3,
+              "unique_triangles": 2520,
+              "scene_revision": 138
+            }
+          ],
+          "resident_cached_resources": 3,
+          "resident_cached_payload_bytes": 101088,
+          "retained_payload_budget_bytes": 536870912,
+          "scope": "Only declared SceneDelta upserts; shared immutable definitions and atomic local rebinding; no whole-scene serialization",
+          "memory_scope": "Display payload budget excludes native BReps, renderer acceleration and staging overhead"
+        }
+      }
+    },
+    {
+      "instances": 512,
+      "previous_per_instance": {
+        "conversion_seconds": 0.31758737900236156,
+        "process_to_ready_seconds": 0.48883847200340824,
+        "native_unique_meshes": 512,
+        "native_unique_triangles": 430080,
+        "initial_scene_bytes": 17297512,
+        "VmRSS_bytes": 119902208,
+        "VmHWM_bytes": 119902208,
+        "one_instance_edit": {
+          "completed_packet_and_resident_update_seconds": 0.0029414549935609102,
+          "geometry_resources_sent": 1,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "transform_updates": 0,
+          "packet_bytes": 33732,
+          "renderer_responses": [
+            {
+              "event": "geometry_group",
+              "elapsed_ms": 1.497197,
+              "affected_instances": 1,
+              "tlas_nodes_refit": 9,
+              "blas_geometries_rebuilt": 1,
+              "blas_geometries_refit": 0,
+              "scene_revision": 1031
+            }
+          ],
+          "scope": "Only actual SceneDelta upserts; no whole-scene serialization or geometry inference"
+        },
+        "restore": {
+          "completed_packet_and_resident_update_seconds": 0.0016084810049505904,
+          "geometry_resources_sent": 1,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "transform_updates": 0,
+          "packet_bytes": 33732,
+          "renderer_responses": [
+            {
+              "event": "geometry_group",
+              "elapsed_ms": 0.833614,
+              "affected_instances": 1,
+              "tlas_nodes_refit": 9,
+              "blas_geometries_rebuilt": 1,
+              "blas_geometries_refit": 0,
+              "scene_revision": 1032
+            }
+          ],
+          "scope": "Only actual SceneDelta upserts; no whole-scene serialization or geometry inference"
+        }
+      },
+      "shared_rebinding": {
+        "conversion_seconds": 0.17283309000049485,
+        "process_to_ready_seconds": 0.008908609001082368,
+        "native_unique_meshes": 2,
+        "native_unique_triangles": 1680,
+        "initial_scene_bytes": 100312,
+        "VmRSS_bytes": 5779456,
+        "VmHWM_bytes": 5779456,
+        "one_instance_edit": {
+          "completed_packet_and_resident_update_seconds": 0.001218979996338021,
+          "geometry_resources_sent": 1,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "geometry_rebindings": 1,
+          "cached_resources_reused": 0,
+          "transform_updates": 0,
+          "packet_bytes": 33800,
+          "renderer_responses": [
+            {
+              "event": "instance_group",
+              "elapsed_ms": 0.464548,
+              "affected_instances": 1,
+              "geometry_bindings_changed": 1,
+              "transform_updates": 0,
+              "tlas_nodes_refit": 9,
+              "blas_geometries_rebuilt": 1,
+              "geometry_resources": 3,
+              "unique_triangles": 2520,
+              "scene_revision": 521
+            }
+          ],
+          "resident_cached_resources": 3,
+          "resident_cached_payload_bytes": 101088,
+          "retained_payload_budget_bytes": 536870912,
+          "scope": "Only declared SceneDelta upserts; shared immutable definitions and atomic local rebinding; no whole-scene serialization",
+          "memory_scope": "Display payload budget excludes native BReps, renderer acceleration and staging overhead"
+        },
+        "restore": {
+          "completed_packet_and_resident_update_seconds": 0.0005195100020500831,
+          "geometry_resources_sent": 0,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "geometry_rebindings": 1,
+          "cached_resources_reused": 1,
+          "transform_updates": 0,
+          "packet_bytes": 80,
+          "renderer_responses": [
+            {
+              "event": "instance_group",
+              "elapsed_ms": 0.001432,
+              "affected_instances": 1,
+              "geometry_bindings_changed": 1,
+              "transform_updates": 0,
+              "tlas_nodes_refit": 9,
+              "blas_geometries_rebuilt": 0,
+              "geometry_resources": 3,
+              "unique_triangles": 2520,
+              "scene_revision": 522
+            }
+          ],
+          "resident_cached_resources": 3,
+          "resident_cached_payload_bytes": 101088,
+          "retained_payload_budget_bytes": 536870912,
+          "scope": "Only declared SceneDelta upserts; shared immutable definitions and atomic local rebinding; no whole-scene serialization",
+          "memory_scope": "Display payload budget excludes native BReps, renderer acceleration and staging overhead"
+        }
+      }
+    },
+    {
+      "instances": 2048,
+      "previous_per_instance": {
+        "conversion_seconds": 1.2300330380021478,
+        "process_to_ready_seconds": 2.2639204610022716,
+        "native_unique_meshes": 2048,
+        "native_unique_triangles": 1720320,
+        "initial_scene_bytes": 69189736,
+        "VmRSS_bytes": 463695872,
+        "VmHWM_bytes": 463695872,
+        "one_instance_edit": {
+          "completed_packet_and_resident_update_seconds": 0.001530707006168086,
+          "geometry_resources_sent": 1,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "transform_updates": 0,
+          "packet_bytes": 33732,
+          "renderer_responses": [
+            {
+              "event": "geometry_group",
+              "elapsed_ms": 0.909997,
+              "affected_instances": 1,
+              "tlas_nodes_refit": 11,
+              "blas_geometries_rebuilt": 1,
+              "blas_geometries_refit": 0,
+              "scene_revision": 4103
+            }
+          ],
+          "scope": "Only actual SceneDelta upserts; no whole-scene serialization or geometry inference"
+        },
+        "restore": {
+          "completed_packet_and_resident_update_seconds": 0.0014601209986722097,
+          "geometry_resources_sent": 1,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "transform_updates": 0,
+          "packet_bytes": 33732,
+          "renderer_responses": [
+            {
+              "event": "geometry_group",
+              "elapsed_ms": 0.832252,
+              "affected_instances": 1,
+              "tlas_nodes_refit": 11,
+              "blas_geometries_rebuilt": 1,
+              "blas_geometries_refit": 0,
+              "scene_revision": 4104
+            }
+          ],
+          "scope": "Only actual SceneDelta upserts; no whole-scene serialization or geometry inference"
+        }
+      },
+      "shared_rebinding": {
+        "conversion_seconds": 0.6264464659980149,
+        "process_to_ready_seconds": 0.009481927001615986,
+        "native_unique_meshes": 2,
+        "native_unique_triangles": 1680,
+        "initial_scene_bytes": 198616,
+        "VmRSS_bytes": 7053312,
+        "VmHWM_bytes": 7053312,
+        "one_instance_edit": {
+          "completed_packet_and_resident_update_seconds": 0.0011620610021054745,
+          "geometry_resources_sent": 1,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "geometry_rebindings": 1,
+          "cached_resources_reused": 0,
+          "transform_updates": 0,
+          "packet_bytes": 33800,
+          "renderer_responses": [
+            {
+              "event": "instance_group",
+              "elapsed_ms": 0.496405,
+              "affected_instances": 1,
+              "geometry_bindings_changed": 1,
+              "transform_updates": 0,
+              "tlas_nodes_refit": 11,
+              "blas_geometries_rebuilt": 1,
+              "geometry_resources": 3,
+              "unique_triangles": 2520,
+              "scene_revision": 2057
+            }
+          ],
+          "resident_cached_resources": 3,
+          "resident_cached_payload_bytes": 101088,
+          "retained_payload_budget_bytes": 536870912,
+          "scope": "Only declared SceneDelta upserts; shared immutable definitions and atomic local rebinding; no whole-scene serialization",
+          "memory_scope": "Display payload budget excludes native BReps, renderer acceleration and staging overhead"
+        },
+        "restore": {
+          "completed_packet_and_resident_update_seconds": 0.0002231310063507408,
+          "geometry_resources_sent": 0,
+          "geometry_instances": [
+            "washer_00000"
+          ],
+          "geometry_rebindings": 1,
+          "cached_resources_reused": 1,
+          "transform_updates": 0,
+          "packet_bytes": 80,
+          "renderer_responses": [
+            {
+              "event": "instance_group",
+              "elapsed_ms": 0.001242,
+              "affected_instances": 1,
+              "geometry_bindings_changed": 1,
+              "transform_updates": 0,
+              "tlas_nodes_refit": 11,
+              "blas_geometries_rebuilt": 0,
+              "geometry_resources": 3,
+              "unique_triangles": 2520,
+              "scene_revision": 2058
+            }
+          ],
+          "resident_cached_resources": 3,
+          "resident_cached_payload_bytes": 101088,
+          "retained_payload_budget_bytes": 536870912,
+          "scope": "Only declared SceneDelta upserts; shared immutable definitions and atomic local rebinding; no whole-scene serialization",
+          "memory_scope": "Display payload budget excludes native BReps, renderer acceleration and staging overhead"
+        }
+      }
+    }
+  ],
+  "comparison": "Old adapter source at ec9e66e against current adapter; both execute the same current Embree binary/transport. Synthetic repeated actual-native washer display, no CAD construction benchmark.",
+  "source_sha256": {
+    "local_delivery.py": "dac1ccb16d3010add63601e848d051de39d8010c448890d31d4b67e82c5b5d14",
+    "renderer.hpp": "70bdf47f5536e158ac26e4b2be372a16d6936d1d3d13d3e9c1786cdc14ee74e4",
+    "renderer_embree.cpp": "807620b64b69a376165d5e9c3ad0c08551786d617c592848abd812b6ceb58e18",
+    "render_main.cpp": "bc0841c13cdc8d8acc66a96d95792ca90a076cf4f0bd8e92e514bf92e4755f64"
+  },
+  "binary_sha256": "9855d03773cace1dfddb708f240063952753f08c87bd0fd7424aa8e5cd41f61e",
+  "scope": "Shared display payload and resident renderer initialization/update only. Timings are local observations, not machine-independent guarantees.",
+  "execution_conditions": "Local development observation while separate model authoring was in progress; single observed run per size, not a controlled repeated statistical benchmark."
+}

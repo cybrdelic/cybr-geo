@@ -1,4 +1,4 @@
-r"""Package completed AURIS/PLUVIA CAD, actual renders and measured evidence.
+r"""Package completed native CAD examples, actual renders and measured evidence.
 
 This is explicit delivery work. It never constructs a native model, launches a
 renderer, imports a product constructor, or runs mechanical admission checks.
@@ -51,6 +51,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MODELS = {
     'headphones': ('AURIS', 'Compound-shell wired headphones'),
     'umbrella': ('PLUVIA', 'Eight-gore open umbrella'),
+    'piano': ('CANTOR88', '88-key grand piano with action and stringing'),
+    'mill': ('ATLAS640', 'Three-axis mill with received drives and tooling'),
 }
 REPOSITORY = 'https://github.com/cybrdelic/cybr-geo'
 SOURCE_FILES = (
@@ -62,6 +64,9 @@ SOURCE_FILES = (
     'examples/constructive/headphones.py', 'examples/constructive/umbrella.py',
     'examples/constructive/features/headphone_features.py',
     'examples/constructive/features/umbrella_features.py',
+    'examples/constructive/piano.py', 'examples/constructive/mill.py',
+    'examples/constructive/features/piano_features.py',
+    'examples/constructive/features/mill_features.py',
     'tools/rendering/studio.py', 'tools/rendering/cycles/render_examples.py',
     'tools/rendering/cycles/cad_render_base.py',
     'tools/rendering/cycles/watch_finish.py', 'tools/rendering/cycles/oidn_filter.py',
@@ -136,7 +141,7 @@ def table(headers, rows):
 def mapping(spec: str):
     model, separator, value = spec.partition('=')
     if separator != '=' or model not in MODELS or not value:
-        raise ValueError(f'Expected MODEL=PATH for headphones or umbrella, received {spec!r}')
+        raise ValueError(f'Expected MODEL=PATH for a registered example, received {spec!r}')
     return model, Path(value).resolve()
 
 
@@ -209,10 +214,11 @@ def collect_provenance(args):
         'delivery_tool_sha256': {name: digest(ROOT / name) for name in DELIVERY_TOOLS},
         'collection_environment': current['environment'],
         'earlier_integration_ci': EARLIER_INTEGRATION_CI,
+        'supplied_ci_receipt': read(args.ci_receipt) if args.ci_receipt else None,
     }
 
 
-def load_models(build_root: Path, selected):
+def load_models(build_root: Path, selected, source_hashes=None):
     models = {}
     for name in selected:
         folder = build_root / name
@@ -220,6 +226,14 @@ def load_models(build_root: Path, selected):
         measured = read(measurements_path)
         if number(measured.get('whole_job_seconds')) is None or 'final_instrumentation' not in measured:
             raise ValueError(f'{measurements_path}: construction/delivery job has no completion receipt')
+        if source_hashes is not None:
+            observed=measured.get('source',{}).get('files',{})
+            if not observed or measured.get('source_unchanged_at_completion') is not True:
+                raise ValueError(f'{measurements_path}: job has no unchanged imported-source record')
+            mismatches=[path for path,value in observed.items() if source_hashes.get(path)!=value]
+            if mismatches:
+                raise ValueError(f'{measurements_path}: imported job sources differ from the selected '
+                                 'delivery source: '+', '.join(mismatches))
         specifications = [('baseline', 'baseline', folder, measured['export'])]
         specifications.extend((safe_name(row['name']), 'edit', folder / row['name'], row['export'])
                               for row in measured.get('edits', []) if row.get('export'))
@@ -274,7 +288,8 @@ def collect_renders(args, models):
             raise ValueError(f'Render directory refers to an unselected model: {model_name}')
         if not folder.is_dir():
             raise FileNotFoundError(folder)
-        states = {state['scene_sha256']: state for state in models[model_name]['states']}
+        states = {(state['scene_sha256'],state['arrays_sha256']): state
+                  for state in models[model_name]['states']}
         used = False
         for path in sorted(folder.glob('*.json')):
             receipt = read(path)
@@ -282,9 +297,11 @@ def collect_renders(args, models):
                 continue
             if not str(receipt.get('renderer', '')).startswith('Blender Cycles '):
                 continue
-            state = states.get(receipt.get('source_scene_sha256'))
+            state = states.get((receipt.get('source_scene_sha256'),
+                                receipt.get('source_geometry_archives',{}).get('meshes.npz')))
             if state is None:
-                raise ValueError(f'{path}: render source does not match any completed selected native state')
+                raise ValueError(f'{path}: render scene and native-array hashes do not match a completed '
+                                 'selected state; legacy receipts without array hashes need a current render')
             shot = safe_name(receipt['shot'])
             key = f'{model_name}:{state["slug"]}:{shot}'
             if wanted and key not in wanted:
@@ -421,10 +438,23 @@ def collect_qualifications(args, models, stage):
         relative = Path('evidence') / models[name]['brand'] / 'qualification' / f'{index:02d}_{safe_name(source.name)}'
         copy_file(source, stage / relative)
         records.append({'model': name, 'file': relative.as_posix(), 'sha256': digest(source),
-                        'reported_status': data.get('all_passed', data.get('qualification', 'see source receipt')),
+                        'reported_status': data.get('all_passed', data.get('passed', data.get('qualification', 'see source receipt'))),
                         'reported_count': data.get('test_count', data.get('passed_tests')),
                         'scope': data.get('fixture_scope', data.get('scope', 'Named source receipt')),
                         'source': str(source)})
+    return records
+
+
+def collect_supporting_evidence(args, stage):
+    records=[]
+    for index, source in enumerate(args.evidence, 1):
+        source=source.resolve()
+        data=read(source)
+        relative=Path('evidence')/'supporting'/f'{index:02d}_{safe_name(source.name)}'
+        copy_file(source,stage/relative)
+        records.append({'file':relative.as_posix(),'sha256':digest(source),
+                        'scope':data.get('scope','Separate recorded development observation'),
+                        'source':str(source)})
     return records
 
 
@@ -514,8 +544,9 @@ def model_report(name, model, delivery, renders, previews, qualifications):
               ]), '',
               f'[Open the self-contained {brand} inspector]({delivery["inspector"]["output"]}). '
               'It contains the assembled baseline, every completed declared exported edit and the '
-              'recorded native inspection sections. Sections are separate CAD cuts, not substituted '
-              'baseline geometry. The WebGL inspector is not a photographic-render benchmark.', '']
+              'recorded native inspection states. An inspection can be a requested native cut or '
+              'an isolated assembly subset; its exact scope is recorded in the scene. The assembled '
+              'baseline remains unchanged. The WebGL inspector is not a photographic-render benchmark.', '']
     qual = [row for row in qualifications if row['model'] == name]
     lines += ['### Constructor evidence and limits', '']
     if qual:
@@ -541,9 +572,10 @@ def model_report(name, model, delivery, renders, previews, qualifications):
     return '\n'.join(lines)
 
 
-def report(provenance, models, geometry, renders, previews, qualifications, batches):
+def report(provenance, models, geometry, renders, previews, qualifications, batches, supporting=()):
     ci = provenance['earlier_integration_ci']
-    lines = ['# AURIS and PLUVIA — constructive native delivery', '',
+    title=' and '.join(model['brand'] for model in models.values())
+    lines = [f'# {title} — constructive native delivery', '',
              f'**{len(renders)} completed Cycles studio views and {len(previews)} separately '
              'labeled resident-preview baselines accompany native CAD, portable displays and '
              'self-contained inspectors.** All timings below come from completed operation receipts.', '',
@@ -553,7 +585,7 @@ def report(provenance, models, geometry, renders, previews, qualifications, batc
              f'[Exact source revision {provenance["revision"]}]({provenance["revision_url"]})', '',
              provenance['capture_scope'], '',
              'The explicit constructor/package/runner/render source hashes match the selected commit. '
-             'Image hashes and source-scene hashes were matched to their completed receipts during '
+             'Image, source-scene and actual native-array hashes were matched to their completed receipts during '
              'packaging. This artifact association is output provenance, not a mechanical finalizer. '
              'No native construction or rendering is performed by this delivery generator.', '',
              '[Source/environment provenance](provenance.json) records Python and native-package '
@@ -569,9 +601,25 @@ def report(provenance, models, geometry, renders, previews, qualifications, batc
              'does not establish a subsecond photographic render or a subsecond cold native build.', '',
              'Count budgets constrain graph discovery and published scope; display budgets constrain '
              'committed display arrays. They do not bound arbitrary native-kernel execution time or '
-             'temporary memory. These two product studies do not establish million-unique-component '
+             'temporary memory. These product studies do not establish million-unique-component '
              'scaling, all-feature coverage, a comparable 100× speedup, universal mechanical correctness '
              'or manufacturing readiness.', '']
+    final_ci=provenance.get('supplied_ci_receipt')
+    if final_ci:
+        matches=final_ci.get('revision')==provenance['revision']
+        lines += ['## Supplied CI observation', '',
+                  f'[{final_ci.get("workflow", "Workflow")}]({final_ci["url"]}): '
+                  f'{final_ci.get("conclusion", "not recorded")}; '
+                  f'{final_ci.get("passed_tests", "not recorded")} tests; '
+                  f'revision `{final_ci.get("revision", "not recorded")}`. '
+                  f'Matches this delivery source revision: **{matches}**.', '']
+    if supporting:
+        lines += ['## Supporting observations', '',
+                  'These explicitly requested development records are separate from ordinary '
+                  'model construction. Each receipt states its observed source and scope.', '']
+        for row in supporting:
+            lines += [f'- [{Path(row["file"]).name}]({row["file"]}): {row["scope"]}']
+        lines += ['']
     for name, model in models.items():
         lines.append(model_report(name, model, geometry[name], renders, previews, qualifications))
     lines += ['## Studio job receipts', '']
@@ -618,7 +666,7 @@ def gallery(stage: Path, models, renders, previews, provenance):
                           for model in models.values())
     document = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AURIS + PLUVIA | Constructive native geometry</title>
+<title>__TITLE__ | Constructive native geometry</title>
 <style>
 :root{color-scheme:dark;font:16px/1.55 system-ui,sans-serif;background:#101315;color:#e9eceb}
 *{box-sizing:border-box}body{margin:0}header,main,footer{max-width:1480px;margin:auto;padding:38px 30px}
@@ -637,12 +685,12 @@ dialog::backdrop{background:#000d}dialog img{max-height:82vh;aspect-ratio:auto;o
 .dialog-caption{padding:8px}footer{border-top:1px solid #354142;font-size:.9rem;color:#aebabc}
 @media(max-width:760px){header,main,footer{padding:25px 16px}.grid{grid-template-columns:1fr;gap:20px}}
 </style></head><body>
-<header><div class="eyebrow">CYBR GEO · Constructive native geometry</div><h1>AURIS + PLUVIA</h1>
-<p>Two original products, their actual native construction and completed rendered views.
+<header><div class="eyebrow">CYBR GEO · Constructive native geometry</div><h1>__TITLE__</h1>
+<p>Original assemblies, their actual native construction and completed rendered views.
 Studio views and resident previews remain separately labeled. Every image below is embedded;
 this gallery needs no network connection.</p><div class="links">__LINKS__</div>
 <nav aria-label="Gallery filters"><button data-filter="all" aria-pressed="true">All views</button>
-<button data-filter="headphones" aria-pressed="false">AURIS</button><button data-filter="umbrella" aria-pressed="false">PLUVIA</button>
+__MODEL_FILTERS__
 <button data-filter="studio" aria-pressed="false">Cycles studio</button><button data-filter="preview" aria-pressed="false">Resident previews</button></nav>
 </header><main><div class="grid">__CARDS__</div></main>
 <dialog id="lightbox"><button class="close">Close</button><img alt=""><div class="dialog-caption"></div></dialog>
@@ -666,6 +714,10 @@ dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 </script></body></html>
 """
     document = (document.replace('__CARDS__', '\n'.join(cards))
+                .replace('__TITLE__', html.escape(' + '.join(model['brand'] for model in models.values())))
+                .replace('__MODEL_FILTERS__', ''.join(
+                    f'<button data-filter="{html.escape(name, quote=True)}" aria-pressed="false">{html.escape(model["brand"])}</button>'
+                    for name,model in models.items()))
                 .replace('__LINKS__', '<a href="REPORT.md">Measurements and report</a> ' + inspectors)
                 .replace('__REVISION_URL__', html.escape(provenance['revision_url'], quote=True))
                 .replace('__REVISION__', html.escape(provenance['revision'])))
@@ -679,7 +731,8 @@ def package(args):
     if (output.exists() or archive.exists()) and not args.replace:
         raise FileExistsError('Delivery already exists; choose a new --output or explicitly use --replace')
     provenance = collect_provenance(args)
-    models = load_models(args.build_root.resolve(), args.models)
+    models = load_models(args.build_root.resolve(), args.models,
+                         provenance['source_snapshot']['source_sha256'])
     renders, batches = collect_renders(args, models)
     previews = collect_previews(models)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -690,8 +743,9 @@ def package(args):
         geometry = build_geometry_delivery(stage, models)
         copy_media(stage, models, renders, previews, batches)
         qualifications = collect_qualifications(args, models, stage)
+        supporting = collect_supporting_evidence(args, stage)
         (stage / 'REPORT.md').write_text(report(provenance, models, geometry, renders, previews,
-                                               qualifications, batches), encoding='utf-8')
+                                               qualifications, batches, supporting), encoding='utf-8')
         gallery(stage, models, renders, previews, provenance)
         receipt = {
             'schema': 'cybrgeo.constructive_showcase_delivery.v1',
@@ -701,6 +755,7 @@ def package(args):
             'studio_images': len(renders), 'resident_preview_images': len(previews),
             'geometry_delivery': geometry,
             'qualification_records': qualifications,
+            'supporting_evidence': supporting,
             'native_construction_performed': False, 'renderers_launched': False,
             'scope': 'Explicit requested packaging/export of completed native outputs and associated media.',
             'source_scene_manifests_are_metadata_only': True,
@@ -746,9 +801,12 @@ def main(argv=None):
     parser.add_argument('--source-snapshot', type=Path, help='Require the supplied pre-job source snapshot to remain unchanged')
     parser.add_argument('--build-root', type=Path, default=ROOT / 'build' / 'constructive')
     parser.add_argument('--output', type=Path, default=ROOT / 'build' / 'constructive' / 'delivery' / 'new_products')
-    parser.add_argument('--models', nargs='+', choices=tuple(MODELS), default=list(MODELS))
+    parser.add_argument('--models', nargs='+', choices=tuple(MODELS), default=['headphones','umbrella'])
+    parser.add_argument('--ci-receipt', type=Path, help='Observed workflow receipt; source match reported explicitly')
     parser.add_argument('--render', action='append', default=[], metavar='MODEL=DIR')
     parser.add_argument('--qualification', action='append', default=[], metavar='MODEL=JSON')
+    parser.add_argument('--evidence', action='append', default=[], type=Path, metavar='JSON',
+                        help='Include a separately scoped development or display-performance receipt')
     parser.add_argument('--shot', action='append', default=[], metavar='MODEL:STATE:SHOT')
     parser.add_argument('--min-studio-images', type=int, default=10)
     parser.add_argument('--max-studio-images', type=int, default=14)

@@ -17,6 +17,7 @@ def main():
     parser.add_argument('--height',type=int,default=1200)
     parser.add_argument('--samples',type=int,default=32)
     parser.add_argument('--threads',type=int,default=8)
+    parser.add_argument('--clay',action='store_true',help='Neutral material override for structural inspection')
     parser.add_argument('--blender',default='blender')
     parser.add_argument('--oidn-root',type=Path,default=Path(__file__).parent/'oidn_runtime')
     args=parser.parse_args()
@@ -32,6 +33,7 @@ def main():
         '--scene',str(scene),'--output',str(output),'--shots',*shots,
         '--width',str(args.width),'--height',str(args.height),'--samples',str(args.samples),
         '--threads',str(args.threads)]
+    if args.clay:command.append('--clay')
     env=dict(os.environ,CYBR_RENDER_PYTHON=sys.executable,CYBR_OIDN_ROOT=str(args.oidn_root.resolve()))
     started=time.perf_counter()
     with (output/'blender.log').open('w') as log:
@@ -39,7 +41,8 @@ def main():
     completed=time.perf_counter()-started
     for shot in shots:
         if not (output/(shot+'.json')).is_file():raise RuntimeError('Missing completed render receipt: '+shot)
-    receipt={'scene':str(scene),'shots':shots,'subprocess_wall_seconds':completed,'command':command}
+    receipt={'scene':str(scene),'shots':shots,'subprocess_wall_seconds':completed,'command':command,
+             'material_mode':'neutral_clay' if args.clay else 'authored_materials'}
     (output/'studio_job.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(json.dumps(receipt,indent=2))
 

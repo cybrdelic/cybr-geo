@@ -18,6 +18,10 @@ struct Transform {
   // Column vectors of a proper orthonormal rigid transform; no scale/shear.
   Vec3 x{1,0,0}, y{0,1,0}, z{0,0,1}, translation{0,0,0};
 };
+struct InstanceUpdate {
+  uint64_t id=0, geometry_id=0;
+  Transform transform;
+};
 struct Material {
   Vec3 base_color{0.65f,0.65f,0.65f};
   float roughness=0.25f, metallic=0;
@@ -33,6 +37,7 @@ struct UpdateReceipt {
   uint64_t scene_revision=0;
   uint64_t triangles=0, vertices=0, geometry_id=0;
   uint32_t affected_instances=0, blas_nodes=0, tlas_nodes_refit=0;
+  uint32_t geometry_bindings_changed=0, transforms_changed=0;
   uint32_t blas_geometries_rebuilt=0, blas_geometries_refit=0;
   bool blas_rebuilt=false, blas_refit=false, tlas_rebuilt=false;
 };
@@ -47,12 +52,17 @@ class Scene {
   void set_light_scale(float);
   UpdateReceipt upsert_geometry(uint64_t id,uint64_t geometry_revision,MeshData mesh);
   UpdateReceipt upsert_geometries(std::vector<GeometryUpdate> updates);
+  // New immutable definitions and fixed-membership bindings publish together.
+  // Up to32 new definitions/rebindings; up to65536 explicit pose updates.
+  UpdateReceipt update_instances(std::vector<GeometryUpdate> definitions,
+                                 std::vector<InstanceUpdate> updates);
   UpdateReceipt add_instance(uint64_t instance_id,uint64_t geometry_id,const Transform& = {});
   UpdateReceipt set_transform(uint64_t instance_id,const Transform&);
   UpdateReceipt commit();
   uint64_t revision() const;
   uint64_t triangle_count() const; // unique resident prototype triangles
   uint64_t instance_count() const;
+  uint64_t geometry_count() const;
   bool write_binary(const std::string&,std::string* error=nullptr) const;
   bool read_binary(const std::string&,std::string* error=nullptr);
   bool export_webgpu(const std::string& directory,std::string* error=nullptr) const;
