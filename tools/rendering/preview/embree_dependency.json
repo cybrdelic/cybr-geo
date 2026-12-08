@@ -1,0 +1,22 @@
+{
+  "runtime_version": 40303,
+  "runtime_library": "/lib/x86_64-linux-gnu/libembree4.so.4",
+  "runtime_sha256": "01f1bb5d1f47b6ccc12a9ffee85372bb7763744f32e96a45ed2699b87033ee2d",
+  "source_tag": "v4.3.3",
+  "primary_source": "https://github.com/RenderKit/embree/tree/v4.3.3/include/embree4",
+  "headers": {
+    "rtcore_geometry.h": "f0636813b87504c92237dcbdd0addd15e046f6da8e660d1808c8ca9f98c9cc71",
+    "rtcore_common.h": "4821826751be6837324b04bb725f8182dacd7c27583fe0eea4a16e6c395b0b56",
+    "rtcore.h": "c12461525b0fef4fe67a2bdc65a824b8338ff9f530a457982e09e3d6ac86f418",
+    "rtcore_config.h": "64cd463d212cd6e44e9b24ee46afe3ac4ed43e578a43d17c74a00d8a28fadc5a",
+    "LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "rtcore_buffer.h": "45409d6a7e240397b48692ebedceb10158b1c026fe1b6ad6bf0f6405a6b5e37c",
+    "rtcore_config.h.in": "1a85eff7cf918986dc2f6828c740b515c74114e89b9828c980c811ec5c9d1973",
+    "rtcore_scene.h": "60083b66ae4bf7ce0e5476078624c23412ce6d8ca4f052100c77332043a8a604",
+    "rtcore_builder.h": "069e3beb13a98d97a4dff4d818b9f54bbf448562151cbf2800c8edd30ba06d89",
+    "rtcore_device.h": "410be2804eef946f46e14ede724952f815fb0f0b3936d4a68402d7423b1e8c6e",
+    "rtcore_ray.h": "011b7fdea10911f36e830452df9855657ba446b1d0a1699c4537de24cab63d06",
+    "rtcore_quaternion.h": "671aa7ac66e3236d16c8e64849fe624c9294a132417d1fa9ea596abb712b2e99"
+  },
+  "configuration_note": "Generated config adapted from official kernels/rtcore_config.h.in for a C CPU API, one used instance level; supplied runtime omits its generated headers. Scalar ray prefix and first instance ID only are accessed; aligned512-byte trailing storage protects unused instance-array fields. No packet-ray ABI or caller-provided intersection context is used."
+}
