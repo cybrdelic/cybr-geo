@@ -75,6 +75,15 @@ can remain unchanged when its geometry arrays change. The showcase packager
 therefore matches both manifest and array hashes; an earlier render receipt
 without archive hashes needs a new render before inclusion in a current package.
 
+Archive-backed occurrences in a flat native scene share Blender mesh datablocks
+when their exact array references and mesh interpretation match. Object material
+slots and placement matrices remain per occurrence. Source normals, UVs and
+triangle indices are preserved; no mesh simplification is performed. Inline
+arrays and differing projection frames retain independent meshes. The image
+receipt records the loader source hash and actual resource reuse counts. This
+keeps repeated physical components from multiplying renderer memory without
+changing the native scene or requiring another CAD build.
+
 For primary-form inspection, add `--clay` to use neutral rough materials over
 the same geometry. These receipts identify the neutral override explicitly;
 keep inspection images separate from authored-material studio comparisons.

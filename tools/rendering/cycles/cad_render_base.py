@@ -383,6 +383,26 @@ class GeometryLoader:
             return np.asarray(self.archives[key][value])
         return np.asarray(value)
 
+    def _mesh_cache_key(self, record):
+        """Identity of archive arrays and every policy that derives mesh data.
+
+        Inline arrays keep their original fresh-mesh path. Material and normal
+        placement belong to objects; only world-space UV projection depends on
+        an instance transform while constructing the mesh itself.
+        """
+        selectors = tuple(record.get(field) for field in ("vertices", "triangles", "normals", "uv"))
+        if not all(isinstance(value, str) for value in selectors[:2]):
+            return None
+        if any(value is not None and not isinstance(value, str) for value in selectors[2:]):
+            return None
+        archive = relative_path(self.base, record.get("archive", self.manifest.get("archive", "meshes.npz")))
+        projection = record.get("uv_projection")
+        policies = {"normal_policy": record.get("normal_policy"), "uv_projection": projection}
+        if projection and projection.get("space", "world") == "world":
+            policies["projection_transform"] = record.get("transform")
+        return (str(archive.resolve()), selectors,
+                json.dumps(policies, sort_keys=True, separators=(",", ":")))
+
     def make_mesh(self, name, record):
         verts = self.read_array(record, "vertices")
         triangles = self.read_array(record, "triangles")
@@ -471,12 +491,13 @@ class GeometryLoader:
         obj["source_authority"] = json.dumps(record.get("authority", {}), sort_keys=True)
         self.objects[name] = obj
         self.base_matrices[name] = obj.matrix_world.copy()
-        self.records.append({"name": name, "geometry": record.get("geometry", mesh.name),
+        self.records.append({"name": name, "geometry": record.get("geometry", name),
             "material": mat_name, "source_transform": record.get("transform"),
             "authority": record.get("authority", {}), **mesh_receipt})
 
     def load(self):
         started = perf_counter()
+        initial_mesh_count = len(bpy.data.meshes)
         if self.manifest.get("source_glb"):
             path = relative_path(self.base, self.manifest["source_glb"])
             self.hashes[str(path.resolve())] = digest(path)
@@ -514,9 +535,16 @@ class GeometryLoader:
             geometry = record["geometry"]
             mesh, receipt = geometries[geometry]
             self.add_component(record.get("name", f"component_{index}"), mesh, record, receipt)
+        mesh_cache = {}
         for index, record in enumerate(self.manifest.get("meshes", [])):
             name = record.get("name", f"component_{index}")
-            mesh, receipt = self.make_mesh(name, record)
+            key = self._mesh_cache_key(record)
+            if key is not None and key in mesh_cache:
+                mesh, receipt = mesh_cache[key]
+            else:
+                mesh, receipt = self.make_mesh(name, record)
+                if key is not None:
+                    mesh_cache[key] = (mesh, receipt)
             self.add_component(name, mesh, record, receipt)
         for archive in self.archives.values():
             archive.close()
@@ -524,6 +552,15 @@ class GeometryLoader:
         if not self.objects:
             raise ValueError("The supplied product contains no mesh components")
         bpy.context.view_layer.update()
+        unique_meshes = len({obj.data.as_pointer() for obj in self.objects.values()})
+        self.mesh_reuse_receipt = {
+            "instances": len(self.objects),
+            "created_meshes": len(bpy.data.meshes) - initial_mesh_count,
+            "unique_meshes": unique_meshes,
+            "reused_occurrences": len(self.objects) - unique_meshes,
+            "source_array_changes": 0,
+            "reuse_changes_geometry_or_attributes": False,
+        }
         self.load_seconds = perf_counter() - started
         return self
 

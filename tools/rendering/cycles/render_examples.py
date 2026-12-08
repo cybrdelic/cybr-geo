@@ -110,6 +110,8 @@ def main():
                  'new_product_geometry':0,'geometry_modifiers':[],'source_scene_sha256':source_scene_sha256,
                  'source_geometry_archives':{os.path.relpath(path,args.scene.parent):value for path,value in loader.hashes.items()},
                  'renderer_source_sha256':base.digest(__file__),
+                 'renderer_base_source_sha256':base.digest(base.__file__),
+                 'geometry_delivery':loader.mesh_reuse_receipt,
                  'image_sha256':base.digest(output),'denoising':denoise_receipt,
                  'material_scope':('Neutral clay override for structural inspection' if args.clay else
                                    'Explicit semantic material roles; procedural grain is appearance only'),
