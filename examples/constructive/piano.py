@@ -133,7 +133,7 @@ def bridge_bundle():
 def bridge_pin_bundle(index):
     _,_,rows=f.bridge_full();parts=[]
     for i,j,side,p in rows:
-        if i==index:parts.append(P(f'bridge.pin.{i:02d}.{j}.{side}',f.pin(1.2,15.),'steel','bridge_pins','Native bridge pin in matching wood and cap receiving bore',translation(*p)))
+        if i==index:parts.append(P(f'bridge.pin.{i:02d}.{j}.{side}',f.pin(f.STRING_BANK.bridge_pin_radius,15.),'steel','bridge_pins','Native bridge pin in matching wood and cap receiving bore',translation(*p)))
     return Bundle(tuple(parts))
 
 
@@ -142,12 +142,12 @@ def string_bundle(index):
     a=np.array(q['start']);b=np.array(q['end']);v=b-a;v/=np.linalg.norm(v);radial=np.array([v[1],-v[0],0.])
     theta=degrees(atan2(radial[1],radial[0]))
     for j in range(q['count']):
-        u=j-(q['count']-1)/2;offset=u*(radial*4+v*20);shift=translation(*offset)
+        offset=f.string_offset(q,j);shift=translation(*offset)
         prefix=f'string.{index:02d}.{j}'
         parts.extend((P(prefix+'.wire',solid,'steel','strings','One continuous native string with tuning wrap, received tail and hitch loop',shift),
-          P(prefix+'.tuning_pin',f.tuning_pin(q['radius']),'steel','tuning','Received pin with transverse wire anchoring hole',shift@translation(*start)@rotation((0,0,1),theta)),
-          P(prefix+'.hitch_pin',f.hitch_pin(),'steel','hitches','Head-retained native wire loop',shift@translation(*end))))
-    return Bundle(tuple(parts),{'speaking_geometry':q,'unison_reuse':q['count'],'unison_stagger_mm':20.})
+          P(prefix+'.tuning_pin',f.tuning_pin(q['radius']),'steel','tuning','Received pin with common transverse tail and curved exit-relief authority',shift@translation(*start)@rotation((0,0,1),theta)),
+          P(prefix+'.hitch_pin',f.hitch_pin(q['radius']),'steel','hitches','Headed pin with actual received C1 return tail',shift@translation(*end)@rotation((0,0,1),theta))))
+    return Bundle(tuple(parts),{'speaking_geometry':q,'unison_reuse':q['count'],'unison_pitch_mm':f.STRING_BANK.unison_pitch,'upstream_unison_stagger_mm':f.STRING_BANK.axial_stagger})
 
 
 def damper_bundle(index):
@@ -200,20 +200,23 @@ def make_example(primary_only=False):
         add(f'bridge_pins.{i:02d}',('design',),lambda d,i=i:bridge_pin_bundle(i),6,.09)
         if i<68:add(f'damper.{i:02d}',('design',),lambda d,i=i:damper_bundle(i),6,.07)
     graph=InterfaceGraph(inputs,features,max_affected=400,max_edges=500)
+    undercarriage_names=[part.name for scope in ('case','supports','pedals','leg.0','leg.1','leg.2')
+                        for part in graph[scope].parts
+                        if part.group in ('legs','pedals','undercarriage','action_frame') or part.name=='case.bed']
     cameras={
       'hero':{'eye':[3100,-3900,2550],'target':[0,620,870],'lens':53,'frame_fill':.91,'exposure':-2.1,'floor':True,'floor_z_mm':0},
       'interior':{'eye':[2050,-550,2800],'target':[-30,1100,845],'lens':55,'frame_fill':.94,'exposure':-1.7,'include_groups':['soundboard','plate','strings','tuning','hitches','bridge','bridge_pins','dampers'],'floor':False},
       'keyboard':{'eye':[1100,-1650,1250],'target':[0,-170,740],'lens':70,'fit':False,'exposure':-1.7,'floor':False},
       'action_macro':{'eye':[100,-40,1090],'target':[0,488,786],'lens':70,'fit':False,'exposure':-1.5,'exclude_groups':['lid','case','plate','strings','tuning','hitches','dampers'],'floor':False},
       'string_anchors':{'eye':[90,175,1160],'target':[0,400,867],'lens':70,'fit':False,'exposure':-1.5,'exclude_groups':['lid'],'floor':False},
-      'undercarriage':{'eye':[1700,-2000,400],'target':[0,500,470],'lens':58,'frame_fill':.93,'exposure':-1.6,'floor':False},
+      'undercarriage':{'eye':[1600,-1950,240],'target':[0,510,410],'lens':58,'frame_fill':.94,'exposure':-1.4,'include':undercarriage_names,'floor':False},
       'section':{'eye':[180,300,850],'target':[0,495,790],'lens':70,'fit':False,'exposure':-1.4,'exclude_groups':['lid','case','plate','strings','tuning','hitches','dampers'],'floor':False},
     }
     edits=[] if primary_only else[{'name':'middle_hammer_felt_2_2_to_2_6_mm','changes':{'felt.43':f.HammerSpec(2.6)},'export':True,'verify':lambda g:g['hammer.43'].metrics}]
     return Example('CANTOR88 / Original native concert grand piano',graph,tuple(features),cameras,edits,
       {'feature_scopes':scopes,'native_geometry':'Original native CYBR solids and explicit received interfaces; no imported product model',
        'functional_scope':'Authored at-rest key/action/string/bridge/case relationships','assembly_state':'Open-lid regulated-at-rest geometry study',
-       'presentation_views':{'hero':'Complete installed geometry','interior':'Explicitly isolated string, plate, bridge, damper and soundboard subassembly','surface_microfinish':'Appearance-only paint/felt finish; no product geometry or additional components'},
+       'presentation_views':{'hero':'Complete installed geometry','interior':'Explicitly isolated string, plate, bridge, damper and soundboard subassembly','undercarriage':'Explicitly isolated native keybed, supporting braces/endplates, legs/casters and pedal-control subassembly','surface_microfinish':'Appearance-only paint/felt finish; no product geometry or additional components'},
        'not_qualified':['Tensile acoustic tuning','Bass-string winding','Full repetition/escapement trajectory','Loaded string/frame deformation','Pedal trapwork beyond the received under-keybed crank outputs','Manufacturing qualification'],
        'maximum_requested_geometry_instances':2,'primary_form_pilot':primary_only},materials=MATERIALS)
 

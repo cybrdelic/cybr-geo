@@ -44,10 +44,15 @@ mounting holes. Generate the receiver from the owned outside envelope, then
 construct its intended bores, shoulders and retention explicitly.
 
 Construct delicate joined curves and Boolean features in their owned local
-datum, then place the completed member with a rigid transform. In the piano
-string family, this removed an orientation-sensitive junction sliver while
-preserving the exact radii, speaking length, winding and received tail. Keep
-intrinsic native validity active when adopting that construction strategy.
+datum, then place the completed member with a rigid transform. That reduces
+orientation-sensitive kernel errors, but does not by itself establish that a
+Boolean retained every intended portion. A result can be one valid solid while
+containing only a short fragment of the requested member. In a focused family
+fixture, measure the actual native result at its declared endpoints and over
+its expected span; examine the exported resource from the same result. Prefer
+an owned continuous path for continuous formed wire, and establish any required
+joins within the family's supported domain. Keep intrinsic native validity
+active. Do not turn these development fixtures into a product-wide build gate.
 
 ## Follow the complete functional chain
 

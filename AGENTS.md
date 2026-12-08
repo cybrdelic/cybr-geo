@@ -23,6 +23,9 @@ mechanism or claiming a functional relationship.
 - Preserve source and previous good results. Inspect multiple clay views and
   sections of the actual result. Passing tests is not proof of visual quality,
   physical function, structural strength or an “AAA” standard.
+  A valid connected solid can still omit an intended span after a Boolean.
+  Qualify a new continuous-member family against its declared native endpoints
+  and extent, and inspect its actual exported resource before scaling repetition.
 - For large examples, count physical component occurrences and distinct native
   definitions separately. Repeated fasteners, strings and rolling elements have
   real roles; arbitrary splitting, decorative duplicates and triangle counts

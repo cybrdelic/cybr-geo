@@ -6,7 +6,7 @@ from these constructed native components. Millimetres throughout.
 """
 from dataclasses import dataclass
 from functools import lru_cache
-from math import cos,sin,pi,sqrt,atan2,degrees,isfinite
+from math import cos,sin,pi,sqrt,atan2,degrees,isfinite,tan
 import numpy as np
 from cybrgeo.solid import Solid,_cq
 from cybrgeo.presentation import Part,Bundle,translation,rotation
@@ -62,6 +62,29 @@ class CasterInterface:
 
 
 CASTER=CasterInterface()
+
+
+@dataclass(frozen=True)
+class StringBankInterface:
+    """One authority for wire lanes, anchor ordering and received bridge pins."""
+    unison_pitch:float=3.
+    axial_stagger:float=8.
+    pin_radius:float=3.3
+    bridge_pin_radius:float=.95
+    hitch_x_offset:float=70.
+    minimum_bridge_lane_clearance:float=.15
+
+    def __post_init__(self):
+        if (self.unison_pitch,self.axial_stagger,self.pin_radius,self.bridge_pin_radius,
+            self.hitch_x_offset,self.minimum_bridge_lane_clearance)!=(3.,8.,3.3,.95,70.,.15):
+            raise ValueError('This interface admits only the explicitly qualified CANTOR string bank')
+        if self.unison_pitch-2*.46-2*self.bridge_pin_radius<self.minimum_bridge_lane_clearance:
+            raise ValueError('The largest unison wire must clear the neighboring bridge pin')
+        if sqrt(self.unison_pitch**2+self.axial_stagger**2)<=2*(self.pin_radius+2*.46):
+            raise ValueError('The largest unison wrap envelopes must remain separated')
+
+
+STRING_BANK=StringBankInterface()
 
 
 def cyl(r,h,p=(0,0,0),axis=(0,0,1)):
@@ -387,7 +410,7 @@ def string_layout():
         n=1 if i<12 else 2 if i<28 else 3
         ax=q['action_x'];y0=385.+(i%3)*12.
         y1=1840.-i*12.5
-        endx=ax*.78-95.
+        endx=ax+STRING_BANK.hitch_x_offset
         frontx=ax+(endx-ax)*(y0-460.)/(y1-460.)
         r=.65 if i<12 else .46 if i<28 else .34 if i<52 else .27
         rows.append({'index':i,'count':n,'radius':r,'start':(frontx,y0,867.),
@@ -396,56 +419,113 @@ def string_layout():
     return tuple(rows)
 
 
+@lru_cache(maxsize=4)
+def string_anchor_path(radius):
+    """Tangent native tail/coil/exit path and its actual pin receiving route.
+
+    The former tangent-cap Boolean could return a valid small coil while losing
+    the requested span and inserted tail. One continuous sweep avoids that
+    operation entirely. Both transition curves share the helix's actual native
+    endpoint tangents; the entry bend also drives the pin's curved exit relief.
+    """
+    cq=_cq();r=radius;rr=STRING_BANK.pin_radius+r;pitch=2*r+.12;bend=2.4*r
+    theta=bend/rr
+    coil=cq.Wire.makeHelix(pitch,(2-theta/(2*pi))*pitch,rr).translate((0,0,-2*pitch))
+    first=np.array(coil.startPoint().toTuple());first_tangent=np.array(coil.tangentAt(0).toTuple())
+    last=np.array(coil.endPoint().toTuple());last_tangent=np.array(coil.tangentAt(1).toTuple())
+    lead=.5522847498*bend;control=first-lead*first_tangent
+    entry_start=np.array([rr-bend,-bend,control[2]])
+    entry=cq.Edge.makeBezier([cq.Vector(*p) for p in
+        (entry_start,entry_start+np.array([lead,0,0]),control,first)])
+    insertion=cq.Edge.makeLine((-2,-bend,entry_start[2]),tuple(entry_start))
+    target=np.array([rr,0.,0.]);exit_lead=4*rr*tan(theta/4)/3
+    exit_edge=cq.Edge.makeBezier([cq.Vector(*p) for p in
+        (last,last+exit_lead*last_tangent,target-np.array([0,exit_lead,0]),target)])
+    receiving_line=cq.Edge.makeLine((-4.5,-bend,entry_start[2]),tuple(entry_start))
+    receiver=cq.Wire.assembleEdges([receiving_line,entry])
+    return {'prefix':(insertion,entry,*coil.Edges(),exit_edge),
+            'receiver':receiver,'receiver_start':receiving_line.startPoint(),
+            'tail_probe':(0.,-bend,float(entry_start[2])),
+            'coil_probes':tuple(coil.positionAt(t).toTuple() for t in (.125,.375,.625,.875)),
+            'transition_probes':(entry.positionAt(.5).toTuple(),exit_edge.positionAt(.5).toTuple()),
+            'coil_radius':rr,'pitch':pitch,'entry_bend_radius':bend}
+
+
+@lru_cache(maxsize=4)
+def hitch_anchor_path(radius):
+    """Short C1 return enters an actual received hole in the headed hitch pin."""
+    cq=_cq();rr=STRING_BANK.pin_radius+radius;bend=2.4*radius;lead=.5522847498*bend
+    controls=((rr,0.,0.),(rr,-lead,0.),(rr-bend+lead,-bend,0.),(rr-bend,-bend,0.))
+    entry=cq.Edge.makeBezier([cq.Vector(*p) for p in reversed(controls)])
+    receiving_line=cq.Edge.makeLine((-4.5,-bend,0.),controls[-1])
+    return {'controls':controls,'tail_end':(-2.,-bend,0.),'tail_probe':(0.,-bend,0.),
+            'receiver':cq.Wire.assembleEdges([receiving_line,entry]),
+            'receiver_start':receiving_line.startPoint(),'bend':bend}
+
+
+@lru_cache(maxsize=128)
+def string_path(index):
+    q=string_layout()[index];a=np.array(q['start']);b=np.array(q['end']);v=b-a;L=float(np.linalg.norm(v));v/=L
+    radial=np.array([v[1],-v[0],0.]);r=q['radius'];anchor=string_anchor_path(r);rr=anchor['coil_radius'];cq=_cq()
+    speaking=cq.Edge.makeLine((rr,0,0),(rr,L,0))
+    # The hitch return is on the opposite side of the speaking line from the
+    # tuning coil. Together with upstream anchor staggering this reserves the
+    # actual neighboring string and pin lanes.
+    loop=cq.Edge.makeThreePointArc((rr,L,0),(2*rr,L+rr,0),(3*rr,L,0))
+    hitch=hitch_anchor_path(r);hitch_center=np.array([2*rr,L,0.])
+    controls=[tuple(hitch_center+np.array(p)) for p in hitch['controls']]
+    return_bend=cq.Edge.makeBezier([cq.Vector(*p) for p in controls])
+    return_edge=cq.Edge.makeLine(controls[-1],tuple(hitch_center+np.array(hitch['tail_end'])))
+    path=cq.Wire.assembleEdges([*anchor['prefix'],speaking,loop,return_bend,return_edge])
+    return path,anchor,a,b,v,radial,L
+
+
 @lru_cache(maxsize=128)
 def speaking_string(index):
-    q=string_layout()[index];a=np.array(q['start']);b=np.array(q['end']);v=b-a;L=np.linalg.norm(v);v/=L
-    radial=np.array([v[1],-v[0],0.]);r=q['radius'];rr=3.3+r
-    cq=_cq();phase=degrees(atan2(radial[1],radial[0]));pitch=2*r+.12;turns=2.
-    center=a-radial*rr
-    # Join in the string's own orthogonal datum before applying its installed
-    # pose. Performing these small-radius unions in already rotated world
-    # coordinates produces tolerance-sensitive slivers for some course angles.
-    coil=cq.Wire.makeHelix(pitch,turns*pitch,rr).translate((0,0,-turns*pitch))
-    # Speaking wire and a U-shaped hitch loop remain one continuous native pipe.
-    center_end=b-radial*rr
-    edge=cq.Edge.makeLine((rr,0,0),(rr,L,0))
-    arc=cq.Edge.makeThreePointArc((rr,L,0),(0,L+rr,0),(-rr,L,0))
-    tail=cq.Edge.makeLine((-rr,L,0),(-rr,L-15.,0))
-    profile=cq.Wire.makeCircle(r,coil.startPoint(),coil.tangentAt(0))
-    coilsolid=cq.Solid.sweep(profile,[],coil,True,True)
-    outerpath=cq.Wire.assembleEdges([edge,arc,tail])
-    outer=cq.Solid.sweep(cq.Wire.makeCircle(r,edge.startPoint(),edge.tangentAt(0)),[],outerpath,True,False)
-    inserted=cyl(r,rr+2,(-2,0,-turns*pitch),(1,0,0))
-    shape=coilsolid.fuse(outer,inserted,
-        cq.Solid.makeSphere(r,(rr,0,0),angleDegrees1=-90,angleDegrees2=90),
-        cq.Solid.makeSphere(r,(rr,0,-turns*pitch),angleDegrees1=-90,angleDegrees2=90)).clean()
+    path,anchor,a,b,v,radial,L=string_path(index);q=string_layout()[index];cq=_cq()
+    insertion=anchor['prefix'][0]
+    profile=cq.Wire.makeCircle(q['radius'],insertion.startPoint(),insertion.tangentAt(0))
+    shape=cq.Solid.sweep(profile,[],path,True,False,transitionMode='round')
+    center=a-radial*anchor['coil_radius'];center_end=b+radial*anchor['coil_radius']
+    phase=degrees(atan2(radial[1],radial[0]))
     shape=shape.rotate((0,0,0),(0,0,1),phase).translate(tuple(center))
     return native(shape),tuple(center),tuple(center_end)
 
 
+def string_offset(q,j):
+    a=np.array(q['start']);b=np.array(q['end']);v=b-a;v/=np.linalg.norm(v)
+    radial=np.array([v[1],-v[0],0.]);u=j-(q['count']-1)/2
+    return u*(radial*STRING_BANK.unison_pitch-v*STRING_BANK.axial_stagger)
+
+
 @lru_cache(maxsize=8)
 def tuning_pin(radius):
-    cq=_cq();r=3.3
+    cq=_cq();r=STRING_BANK.pin_radius
     shaft=cyl(r,42,(0,0,-35))
-    # Square tuning head and actual transverse wire insertion aperture.
+    # Square tuning head, transverse entry and the actual curved exit relief
+    # follow the same native lead-in route as the received wire.
     head=box(5.0,5.0,6,(-2.5,-2.5,7))
-    stem=shaft.fuse(head).cut(cyl(radius+.08,9,(-4.5,0,-2*(2*radius+.12)),(1,0,0)))
+    route=string_anchor_path(radius)
+    profile=cq.Wire.makeCircle(radius+.08,route['receiver_start'],(1,0,0))
+    receiver=cq.Solid.sweep(profile,[],route['receiver'],True,False,transitionMode='round')
+    stem=shaft.fuse(head).cut(receiver)
     return native(stem)
 
 
-@lru_cache(maxsize=1)
-def hitch_pin():return native(cyl(3.3,24,(0,0,-17)).fuse(cyl(4.4,2.0,(0,0,7))))
+@lru_cache(maxsize=4)
+def hitch_pin(radius):
+    cq=_cq();route=hitch_anchor_path(radius)
+    profile=cq.Wire.makeCircle(radius+.08,route['receiver_start'],(1,0,0))
+    receiver=cq.Solid.sweep(profile,[],route['receiver'],True,False,transitionMode='round')
+    body=cyl(STRING_BANK.pin_radius,24,(0,0,-17)).fuse(cyl(4.4,2.0,(0,0,7)))
+    return native(body.cut(receiver))
 
 
 @lru_cache(maxsize=1)
 def string_blocks():
     cq=_cq();front=box(1400,90,30,(-700,355,822));rear_tools=[];front_tools=[]
-    for i,q in enumerate(string_layout()):
-        a=np.array(q['start']);b=np.array(q['end']);v=b-a;v/=np.linalg.norm(v);radial=np.array([v[1],-v[0],0.]);rr=3.3+q['radius']
-        for j in range(q['count']):
-            u=j-(q['count']-1)/2;shift=u*(radial*4+v*20)
-            center=a-radial*rr+shift
-            front_tools.append(cyl(3.3,30,(center[0],center[1],822)))
+    for _,_,_,_,_,_,_,center,_ in string_instances():
+        front_tools.append(cyl(STRING_BANK.pin_radius,30,(center[0],center[1],822)))
     front=front.cut(*front_tools)
     return native(front)
 
@@ -453,12 +533,12 @@ def string_blocks():
 @lru_cache(maxsize=128)
 def bridge_geometry(index):
     q=string_layout()[index];a=np.array(q['start']);b=np.array(q['end']);v=b-a;v/=np.linalg.norm(v);radial=np.array([v[1],-v[0],0.]);rr=3.3+q['radius']
-    t=a+.90*(b-a);width=q['count']*4+8
+    t=a+q['bridge_fraction']*(b-a);width=q['count']*STRING_BANK.unison_pitch+8
     # Individual received bridge saddle belongs to a continuous shared bridge
     # support. Its native string grooves follow the same speaking-line law.
     blank=box(width,20,17,(-width/2,-10,0));holes=[]
     for j in range(q['count']):
-        dx=(j-(q['count']-1)/2)*4
+        dx=(j-(q['count']-1)/2)*STRING_BANK.unison_pitch
         holes.append(cyl(q['radius']+.02,35,(dx,-17.5,17),(0,1,0)))
     blank=blank.cut(*holes)
     receiver=box(width+5,23,16,(-width/2-2.5,-11.5,-16))
@@ -538,10 +618,10 @@ def string_instances():
     """One authority for all wire and receiver placement, including unisons."""
     for q in string_layout():
         a=np.array(q['start']);b=np.array(q['end']);v=b-a;v/=np.linalg.norm(v)
-        radial=np.array([v[1],-v[0],0.]);rr=3.3+q['radius']
+        radial=np.array([v[1],-v[0],0.]);rr=STRING_BANK.pin_radius+q['radius']
         for j in range(q['count']):
-            u=j-(q['count']-1)/2;offset=u*(radial*4+v*20)
-            yield q,j,a,b,v,radial,offset,a-radial*rr+offset,b-radial*rr+offset
+            offset=string_offset(q,j)
+            yield q,j,a,b,v,radial,offset,a-radial*rr+offset,b+radial*rr+offset
 
 
 def bridge_points():
@@ -561,7 +641,7 @@ def bridge_reservation():return strip(bridge_points(),14.2,54,817)
 def hitch_casting():
     q=string_layout();points=[row['end'] for row in q]
     body=strip(points,27.,37.,827)
-    tools=[cyl(3.3,17,(h[0],h[1],849)) for _,_,_,_,_,_,_,_,h in string_instances()]
+    tools=[cyl(STRING_BANK.pin_radius,17,(h[0],h[1],849)) for _,_,_,_,_,_,_,_,h in string_instances()]
     return body.cut(*tools)
 
 
@@ -570,11 +650,11 @@ def bridge_full():
     points=bridge_points();base=strip(points,14.,45.,819);cap=strip(points,14.,3.,864)
     pin_tools=[];string_tools=[];pins=[]
     for q,j,a,b,v,radial,offset,_,_ in string_instances():
-        u=j-(q['count']-1)/2;t=a+.86*(b-a)+radial*4*u
+        u=j-(q['count']-1)/2;t=a+q['bridge_fraction']*(b-a)+radial*STRING_BANK.unison_pitch*u
         string_tools.append(cyl(q['radius'],80,tuple(t-v*40),tuple(v)))
         for side in (-1,1):
-            p=t+radial*(q['radius']+1.2)*side+v*(3*side)
-            pin_tools.append(cyl(1.2,17,(p[0],p[1],854)))
+            p=t+radial*(q['radius']+STRING_BANK.bridge_pin_radius)*side+v*(3*side)
+            pin_tools.append(cyl(STRING_BANK.bridge_pin_radius,17,(p[0],p[1],854)))
             pins.append((q['index'],j,side,(p[0],p[1],855.)))
     base=base.cut(*pin_tools);cap=cap.cut(*pin_tools,*string_tools)
     return native(base),native(cap),tuple(pins)
@@ -707,11 +787,15 @@ def action_supports():
 def damper_layout(index):
     q=string_layout()[index];a=np.array(q['start']);b=np.array(q['end']);v=b-a;v/=np.linalg.norm(v)
     radial=np.array([v[1],-v[0],0.]);y=635.;x=a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])
-    stem=0. if q['count']==2 else 2.;origin=np.array([x,y,867.]);stemxy=origin+stem*radial
+    stem=damper_stem_offset(q['count']);origin=np.array([x,y,867.]);stemxy=origin+stem*radial
     return q,origin,v,radial,stem,stemxy
 
 
-@lru_cache(maxsize=2)
+def damper_stem_offset(count):
+    return 2. if count==1 else 0. if count==2 else STRING_BANK.unison_pitch/2
+
+
+@lru_cache(maxsize=3)
 def damper_stem_members(stem):
     wire=cyl(.8,134,(stem,0,-126))
     weight=cyl(3.5,15,(stem,0,-138)).cut(cyl(.85,3.2,(stem,0,-126)))
@@ -723,9 +807,9 @@ def damper_members(count,radius):
     # Four actual gauge/course families share native local definitions. The
     # felt sidewall is derived from its outer wire lane, reserving separation
     # within the compressed upper-course pitch rather than adding generic width.
-    stem=0. if count==2 else 2.;width=max(8.,(count-1)*4+2*radius+1.6)
+    stem=damper_stem_offset(count);width=max(8.,(count-1)*STRING_BANK.unison_pitch+2*radius+1.6)
     felt=box(width,34,3.5,(-width/2,-17,0));tools=[]
-    for j in range(count):tools.append(cyl(radius,36,((j-(count-1)/2)*4,-18,0),(0,1,0)))
+    for j in range(count):tools.append(cyl(radius,36,((j-(count-1)/2)*STRING_BANK.unison_pitch,-18,0),(0,1,0)))
     felt=felt.cut(*tools,cyl(.85,5,(stem,0,-.5)))
     head=rounded(box(width,35,9,(-width/2,-17.5,3.5)),.6).cut(cyl(.85,10,(stem,0,2.5)))
     wire,weight=damper_stem_members(stem)

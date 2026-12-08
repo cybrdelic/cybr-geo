@@ -67,6 +67,7 @@ SOURCE_FILES = (
     'examples/constructive/piano.py', 'examples/constructive/mill.py',
     'examples/constructive/features/piano_features.py',
     'examples/constructive/features/mill_features.py',
+    'examples/constructive/qualify_piano_strings.py',
     'tools/rendering/studio.py', 'tools/rendering/cycles/render_examples.py',
     'tools/rendering/cycles/cad_render_base.py',
     'tools/rendering/cycles/watch_finish.py', 'tools/rendering/cycles/oidn_filter.py',
@@ -77,6 +78,8 @@ SOURCE_FILES = (
     'tools/rendering/preview/renderer_embree.cpp',
     'tools/rendering/preview/render_main.cpp',
     'tools/rendering/preview/Makefile',
+    'examples/constructive/package_showcase.py',
+    'tools/rendering/export_glb.py', 'tools/rendering/make_inspector.py',
 )
 DELIVERY_TOOLS = (
     'examples/constructive/package_showcase.py',
@@ -209,7 +212,8 @@ def collect_provenance(args):
         'source_snapshot': prior or current,
         'sources_match_supplied_pre_job_snapshot': bool(prior),
         'sources_match_selected_commit': True,
-        'capture_scope': ('Supplied pre-job snapshot still matches the collected sources.'
+        'capture_scope': ('Supplied source snapshot still matches the collected sources. '
+                         'Individual jobs retain their original checkout revision and imported-source hashes.'
                          if prior else 'Packaging-time observation only; no pre-job snapshot supplied.'),
         'delivery_tool_sha256': {name: digest(ROOT / name) for name in DELIVERY_TOOLS},
         'collection_environment': current['environment'],
@@ -471,6 +475,12 @@ def model_report(name, model, delivery, renders, previews, qualifications):
              f'{baseline["display_resources"]} baseline display resources; '
              f'{baseline["display_triangles"]:,} unique display triangles.** '
              'Placements are not counted as unique CAD designs.', '']
+    source = measured.get('source', {})
+    if source:
+        lines += [f'Native job checkout: `{source.get("repository_revision", "not recorded")}` '
+                  f'on `{source.get("repository_branch", "not recorded")}`. '
+                  'The actual imported source hashes match this delivery’s selected source inventory; '
+                  'the job retains its original revision when unrelated example files change.', '']
     if limits.get('assembly_state'):
         lines += ['Installed state: ' + str(limits['assembly_state']), '']
     if limits.get('external_boundary'):

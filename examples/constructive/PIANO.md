@@ -22,7 +22,8 @@ external CAD models are imported.
 - The original uncrossed string layout contains 224 physical strings, grouped
   as 12 single-string, 16 two-string and 60 three-string courses. Every string
   is one connected native member containing a speaking span, tuning wrap,
-  received tuning-pin tail and headed hitch loop. Unison reuse is explicit;
+  received tuning-pin tail and a headed hitch loop whose return enters its
+  own actual receiving hole. Unison reuse is explicit;
   repeated placement is not counted as a new native design.
 - Actual wire directions drive the tuning-pin holes, staggered anchor layout,
   continuous bridge grooves, received bridge pins and the hitch casting. The
@@ -89,6 +90,51 @@ isolates the string, plate, bridge, damper and soundboard subassembly so those
 relationships fill the view. The painted-casting and felt microfinishes are
 appearance-only shader parameters; they do not displace native geometry, add
 components or substitute for mechanical detail.
+
+The undercarriage view explicitly isolates the native keybed, supporting
+braces/endplates, legs/casters and pedal controls. It shows their installed
+interfaces from below without the lid and upper furniture obscuring them.
+
+## String-constructor regression and scoped evidence
+
+The first complete render exposed a material native construction error: a
+multiway Boolean sometimes returned a valid, connected tuning coil while
+discarding the requested speaking span and inserted tail. Seventy-two of the
+88 delivered course resources were affected. For course 43, the faulty native
+result had only a 7.96 mm longitudinal envelope and 16.787 mm³ volume. Native
+validity and solid count were insufficient to establish that the requested
+feature survived the operation.
+
+The corrected wire is one continuous native sweep. Tangent Bezier transitions
+connect the inserted tail, native helix and exact straight speaking span; an
+exact hitch arc connects to a short tangent return entering a real hole in
+the hitch pin. Both pin receivers consume the actual owned path. The former
+15 mm free return also intersected a neighboring hitch loop by 0.53144 mm³ in
+the named two-string fixture; receiving the compact return in its own pin
+removes that unsupported crossing.
+
+One fixed `StringBankInterface` owns the 3.0 mm unison spacing, 8.0 mm upstream
+anchor stagger, mirrored hitch routing, 0.95 mm bridge-pin radius and hitch
+position law. It admits only this explicitly qualified layout. Bridge bores,
+pins, string contact lanes, damper grooves and receiving anchors all consume
+those dimensions. The single-string damper retains its 2 mm stem offset;
+the two- and three-string families place the stem between their actual lanes.
+
+Run the explicit regression with:
+
+```sh
+python -m examples.constructive.qualify_piano_strings --output build/constructive/piano_strings.json
+```
+
+The fixture checks all 88 native wire definitions against intended inserted
+tails, winding and transition points, speaking start/midpoint/bridge contact,
+hitch crown and received return. Native volume is compared with the area and
+length of the owned pipe path. Four gauge representatives also pass through
+the actual native display-array builder. Sixteen named native interface
+checks and separately labeled analytic neighbor/damper bounds cover the
+reported receiving and routing failures. This is a requested constructor
+regression; it is not part of ordinary model construction, does not enumerate
+assembly pairs, and does not qualify loaded string behavior or acoustics.
 
 ## Structural reference
 
