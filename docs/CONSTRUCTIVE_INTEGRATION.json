@@ -1,0 +1,325 @@
+{
+  "baseline": "98fa1fa87441cb48abfb3da11f8680e0e6d5cb95",
+  "recorded_utc": "2026-12-08",
+  "purpose": "Source-port and installed-wheel reproduction. These timings were collected during integration, not an uncontended performance comparison.",
+  "unchanged_existing_core": [
+    "cybrgeo/solid.py",
+    "cybrgeo/model.py",
+    "cybrgeo/assembly.py",
+    "cybrgeo/__init__.py",
+    "pyproject.toml"
+  ],
+  "installed_core": {
+    "package_origin": "isolated venv site-packages/cybrgeo/__init__.py (outside source checkout)",
+    "root_feature_compatible": true,
+    "optional_imports_blocked": [
+      "cadquery",
+      "OCP",
+      "bpy",
+      "scipy"
+    ],
+    "new_modules_import_without_optional_dependencies": true,
+    "affected_features": [
+      "a"
+    ],
+    "dependency_edges_visited": 1
+  },
+  "installed_native": {
+    "package_origin": "isolated venv site-packages/cybrgeo/__init__.py (outside source checkout)",
+    "package_version": "0.1.0",
+    "wheel_sha256": "5245cc5ef5ce5eda066b3e12b4de60eab400635961661508756484ad0894514b",
+    "cadquery": "2.7.0",
+    "cadquery_ocp": "7.8.1.1.post1",
+    "example": "LUCENT / Nine-level variable optical diaphragm",
+    "feature_count": 35,
+    "parts": 36,
+    "unique_native_definitions": 25,
+    "cold_native_build_seconds": 3.536151611000605,
+    "initial_display_seconds": 2.108184414999414,
+    "initial_display": {
+      "previous_revision": null,
+      "revision": 0,
+      "visited_features": [
+        "carrier",
+        "control_ring",
+        "race_retention",
+        "cover",
+        "leaf.00",
+        "pivot.00",
+        "drive.00",
+        "leaf.01",
+        "pivot.01",
+        "drive.01",
+        "leaf.02",
+        "pivot.02",
+        "drive.02",
+        "leaf.03",
+        "pivot.03",
+        "drive.03",
+        "leaf.04",
+        "pivot.04",
+        "drive.04",
+        "leaf.05",
+        "pivot.05",
+        "drive.05",
+        "leaf.06",
+        "pivot.06",
+        "drive.06",
+        "leaf.07",
+        "pivot.07",
+        "drive.07",
+        "leaf.08",
+        "pivot.08",
+        "drive.08",
+        "cover_screw.0",
+        "cover_screw.1",
+        "cover_screw.2",
+        "cover_screw.3"
+      ],
+      "removed_instances": [],
+      "upserted_instances": 36,
+      "new_native_display_resources": 25,
+      "new_triangles": 98356,
+      "native_display_seconds": 2.1072644339983526,
+      "display_methods": {
+        "native_brep_face_tessellation": 25
+      },
+      "completed_delta_seconds": 2.108155251999051,
+      "resident_bytes": 3556080,
+      "cache_bytes": 3556080,
+      "geometry_reuses": 11,
+      "scope": "Changed graph output features only; no whole-model export or physical audit",
+      "native_construction_included": false
+    },
+    "native_work_before": {
+      "executed_native_blocks": 0,
+      "executed_native_seconds": 0.0
+    },
+    "native_work_after": {
+      "executed_native_blocks": 55,
+      "executed_native_seconds": 1.8941877320030471
+    },
+    "edits": [
+      {
+        "name": "aperture_24_to_34_degrees",
+        "kind": "kinematic",
+        "native_edit_seconds": 0.0020461160002014367,
+        "rebuilt": [
+          "control_ring",
+          "leaf.00",
+          "drive.00",
+          "leaf.01",
+          "drive.01",
+          "leaf.02",
+          "drive.02",
+          "leaf.03",
+          "drive.03",
+          "leaf.04",
+          "drive.04",
+          "leaf.05",
+          "drive.05",
+          "leaf.06",
+          "drive.06",
+          "leaf.07",
+          "drive.07",
+          "leaf.08",
+          "drive.08"
+        ],
+        "dependency_edges_visited": 19,
+        "display": {
+          "previous_revision": 0,
+          "revision": 1,
+          "visited_features": [
+            "control_ring",
+            "leaf.00",
+            "drive.00",
+            "leaf.01",
+            "drive.01",
+            "leaf.02",
+            "drive.02",
+            "leaf.03",
+            "drive.03",
+            "leaf.04",
+            "drive.04",
+            "leaf.05",
+            "drive.05",
+            "leaf.06",
+            "drive.06",
+            "leaf.07",
+            "drive.07",
+            "leaf.08",
+            "drive.08"
+          ],
+          "removed_instances": [],
+          "upserted_instances": 19,
+          "new_native_display_resources": 0,
+          "new_triangles": 0,
+          "native_display_seconds": 0.0,
+          "display_methods": {},
+          "completed_delta_seconds": 0.00013566099914896768,
+          "resident_bytes": 3556080,
+          "cache_bytes": 3556080,
+          "geometry_reuses": 19,
+          "scope": "Changed graph output features only; no whole-model export or physical audit",
+          "native_construction_included": false
+        }
+      },
+      {
+        "name": "ring_9_to_18_native_windows",
+        "kind": "geometry",
+        "native_edit_seconds": 0.7495607620003284,
+        "rebuilt": [
+          "control_ring"
+        ],
+        "dependency_edges_visited": 1,
+        "display": {
+          "previous_revision": 1,
+          "revision": 2,
+          "visited_features": [
+            "control_ring"
+          ],
+          "removed_instances": [],
+          "upserted_instances": 1,
+          "new_native_display_resources": 1,
+          "new_triangles": 20144,
+          "native_display_seconds": 0.6039478660004534,
+          "display_methods": {
+            "native_brep_face_tessellation": 1
+          },
+          "completed_delta_seconds": 0.6040149660002498,
+          "resident_bytes": 3727920,
+          "cache_bytes": 4283040,
+          "geometry_reuses": 0,
+          "scope": "Changed graph output features only; no whole-model export or physical audit",
+          "native_construction_included": false
+        }
+      }
+    ],
+    "legacy_entry_point_calls": {
+      "assembly._check": 0,
+      "Assembly.build": 0,
+      "Graph.build": 0
+    },
+    "source_sha256": {
+      "examples/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "examples/constructive/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "examples/constructive/api.py": "919e76d49e3f4946848a33ac0b4d6f15c4fccd416b4b2293d4bbaeccd3f0cddd",
+      "examples/constructive/features/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "examples/constructive/features/iris_features.py": "3d26e429446aa92fefc3cbf0594e251b58a84b915d463565847bd84270b0e7bc",
+      "examples/constructive/iris.py": "1d4395780597a0baf325aeb97234c53594497d03613f915d2b512f4f22fbe3aa"
+    },
+    "scope": "Installed-wheel native construction, native display, pose and geometry edits outside source checkout; no renderer timing or universal mechanical certification."
+  },
+  "accepted_model_reproduction": {
+    "pen": {
+      "exact_matching_counts": {
+        "component_occurrences": 27,
+        "native_definition_objects": 27,
+        "display_resources": 27,
+        "display_triangles": 504462
+      },
+      "matches_accepted_sandbox": true,
+      "complete_native_seconds": 49.965549462000126,
+      "display_seconds": 22.608412477000456,
+      "legacy_entry_calls": {
+        "Assembly.build": 0,
+        "assembly._check": 0
+      }
+    },
+    "brake": {
+      "exact_matching_counts": {
+        "component_occurrences": 92,
+        "native_definition_objects": 56,
+        "display_resources": 56,
+        "display_triangles": 788552
+      },
+      "matches_accepted_sandbox": true,
+      "complete_native_seconds": 25.06185265500062,
+      "display_seconds": 9.4751439820011,
+      "legacy_entry_calls": {
+        "Assembly.build": 0,
+        "assembly._check": 0
+      }
+    },
+    "iris": {
+      "exact_matching_counts": {
+        "component_occurrences": 36,
+        "native_definition_objects": 25,
+        "display_resources": 25,
+        "display_triangles": 98356
+      },
+      "matches_accepted_sandbox": true,
+      "complete_native_seconds": 2.7685336400008964,
+      "display_seconds": 1.965686415998789,
+      "legacy_entry_calls": {
+        "Assembly.build": 0,
+        "assembly._check": 0
+      }
+    },
+    "kettle": {
+      "exact_matching_counts": {
+        "component_occurrences": 28,
+        "native_definition_objects": 28,
+        "display_resources": 28,
+        "display_triangles": 281240
+      },
+      "matches_accepted_sandbox": true,
+      "complete_native_seconds": 8.586174436000874,
+      "display_seconds": 8.22721382599957,
+      "legacy_entry_calls": {
+        "Assembly.build": 0,
+        "assembly._check": 0
+      }
+    }
+  },
+  "focused_tests": {
+    "baseline": "98fa1fa87441cb48abfb3da11f8680e0e6d5cb95",
+    "python": "3.12.16",
+    "new_focused_tests": {
+      "test_interface_graph.py": 3,
+      "test_presentation.py": 4,
+      "test_detail_scene.py": 5,
+      "test_detail_features.py": 6
+    },
+    "legacy_compatibility_tests": {
+      "test_solid.py": 6,
+      "test_mates.py": 6,
+      "test_relations.py": 4,
+      "test_assembly.py": 16
+    },
+    "passed_test_count": 50,
+    "byte_unchanged_from_baseline": [
+      "cybrgeo/__init__.py",
+      "cybrgeo/solid.py",
+      "cybrgeo/model.py",
+      "cybrgeo/assembly.py",
+      "pyproject.toml"
+    ],
+    "new_package_module_sha256": {
+      "interface_graph.py": "882bea138f13c265be35036dbbe6e469d458be0fef55ad5648e8dc0f21ac5a8c",
+      "detail_features.py": "6f75b9557d88e081e0bb430a07c4ce66fdfa9d8ad879a3a9af291b7607a55c98",
+      "detail_scene.py": "320c8037cdd4f5406dcebe4d304dbcd0b289b805764b5cbd5ca85a831fdefe5c",
+      "sweep_display.py": "9641232ee6851d8db366f9b38e30c56689d8ca5a71754e969715929f00eabc3d",
+      "presentation.py": "2bb02383db6d64f8ecdc0d39d53d37695c71fc098ff1e0e0ce75b4d7939b3356"
+    },
+    "wheel_sha256": "5245cc5ef5ce5eda066b3e12b4de60eab400635961661508756484ad0894514b",
+    "wheel_matches_new_package_sources": true,
+    "installed_core": "installed_core.json",
+    "installed_native": "installed_native.json",
+    "scope": "Focused constructor, transaction, scene delivery, compatibility and installed-wheel integration checks; no whole-library, manufacturing, or renderer qualification."
+  },
+  "integrated_runner_smoke": {
+    "model": "iris",
+    "completed_native_edits": 3,
+    "completed_native_sections": 1,
+    "step_export": true,
+    "resident_preview": true,
+    "legacy_calls": {
+      "Assembly.build": 0,
+      "assembly._check": 0,
+      "Graph.build": 0
+    },
+    "whole_job_seconds": 12.729119945001003,
+    "scope": "Functional integration smoke under concurrent development load; not a benchmark."
+  }
+}

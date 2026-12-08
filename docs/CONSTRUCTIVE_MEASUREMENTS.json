@@ -1,0 +1,143 @@
+{
+  "scope": "Historical sandbox measurements preserved with source/settings; not timings of the installed-package port",
+  "gpu_used": false,
+  "repository_start": "98fa1fa87441cb48abfb3da11f8680e0e6d5cb95",
+  "models": {
+    "pen": {
+      "title": "VELLUM / Piston writing instrument",
+      "measurement_sha256": "1641814c3019188ac7eab076faa814e44240996fcfc4bb2947ad47c7f35a39a3",
+      "native_construction_seconds": 49.606692739999744,
+      "initial_display_seconds": 24.960358144000566,
+      "occurrences": 27,
+      "native_definitions": 27,
+      "display_triangles": 504462,
+      "warm_preview_median_seconds": 0.3474285760003113,
+      "warm_preview_profile": {
+        "resolution": [
+          1024,
+          768
+        ],
+        "spp": 4,
+        "reduced_materials": true
+      },
+      "hero_studio_seconds": 21.679546980999476,
+      "studio_profile": {
+        "resolution": [
+          1600,
+          1200
+        ],
+        "samples_max": 32,
+        "renderer": "Blender Cycles 4.3.2",
+        "threads": 8
+      },
+      "legacy_guard_counts": {
+        "Assembly.build": 0,
+        "assembly._check": 0,
+        "_assembly_checks._check": 0,
+        "_assembly_motion.check_motion": 0
+      }
+    },
+    "brake": {
+      "title": "VECTRA H4 / Constructed hydraulic brake",
+      "measurement_sha256": "e80458821d0fadf8c85012b2c18c3720f9ceb7cc08746f23a61eb7ad9dd1e3ae",
+      "native_construction_seconds": 26.588586717,
+      "initial_display_seconds": 10.09675901599985,
+      "occurrences": 92,
+      "native_definitions": 56,
+      "display_triangles": 788552,
+      "warm_preview_median_seconds": 0.4064892550004515,
+      "warm_preview_profile": {
+        "resolution": [
+          1024,
+          768
+        ],
+        "spp": 4,
+        "reduced_materials": true
+      },
+      "hero_studio_seconds": 17.862518990000353,
+      "studio_profile": {
+        "resolution": [
+          1600,
+          1200
+        ],
+        "samples_max": 32,
+        "renderer": "Blender Cycles 4.3.2",
+        "threads": 8
+      },
+      "legacy_guard_counts": {
+        "Assembly.build": 0,
+        "assembly._check": 0,
+        "_assembly_checks._check": 0,
+        "_assembly_motion.check_motion": 0
+      }
+    },
+    "iris": {
+      "title": "LUCENT / Nine-level variable optical diaphragm",
+      "measurement_sha256": "9cc996333dc3e0b32f049188d5eb8a0f33c3007779db7f89a1451e1e4a296130",
+      "native_construction_seconds": 3.128289741000117,
+      "initial_display_seconds": 2.055635328999415,
+      "occurrences": 36,
+      "native_definitions": 25,
+      "display_triangles": 98356,
+      "warm_preview_median_seconds": 0.32731292500102427,
+      "warm_preview_profile": {
+        "resolution": [
+          1024,
+          768
+        ],
+        "spp": 4,
+        "reduced_materials": true
+      },
+      "hero_studio_seconds": 21.24651424699914,
+      "studio_profile": {
+        "resolution": [
+          1600,
+          1200
+        ],
+        "samples_max": 32,
+        "renderer": "Blender Cycles 4.3.2",
+        "threads": 8
+      },
+      "legacy_guard_counts": {
+        "Assembly.build": 0,
+        "assembly._check": 0,
+        "_assembly_checks._check": 0,
+        "_assembly_motion.check_motion": 0
+      }
+    },
+    "kettle": {
+      "title": "CALDER / Formed gooseneck kettle",
+      "measurement_sha256": "3028b1ab174a0332011937cd0d0e3109ab9d0bed552a176b3ff8667a8209ba08",
+      "native_construction_seconds": 10.762867453999206,
+      "initial_display_seconds": 7.822815019999325,
+      "occurrences": 28,
+      "native_definitions": 28,
+      "display_triangles": 281240,
+      "warm_preview_median_seconds": 0.4538595419999183,
+      "warm_preview_profile": {
+        "resolution": [
+          1024,
+          768
+        ],
+        "spp": 4,
+        "reduced_materials": true
+      },
+      "hero_studio_seconds": 22.77243013000043,
+      "studio_profile": {
+        "resolution": [
+          1600,
+          1200
+        ],
+        "samples_max": 32,
+        "renderer": "Blender Cycles 4.3.2",
+        "threads": 8
+      },
+      "legacy_guard_counts": {
+        "Assembly.build": 0,
+        "assembly._check": 0,
+        "_assembly_checks._check": 0,
+        "_assembly_motion.check_motion": 0
+      }
+    }
+  }
+}

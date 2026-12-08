@@ -1,8 +1,16 @@
-# Final physical assembly boundary
+# Legacy analytic assembly boundary
 
-`Assembly` is mandatory for a **finalized analytic physical assembly** and its
-package export. Modeling remains flexible: create cutters, open surfaces and
-uncommitted overlapping candidates first. Do not call those finalized outputs.
+This document describes the existing, explicit `Assembly` API. Its exhaustive
+analytic checking and export behavior remain unchanged for callers choosing
+that contract. It is **not a mandatory finalization step for constructive
+programs**. New relationship-first models follow
+[FUNCTIONAL_AUTHORING.md](FUNCTIONAL_AUTHORING.md) and publish scoped dependent
+construction without invoking this assembly-wide checker.
+
+Within the legacy `Assembly` contract, accepted analytic assembly output requires
+`build()` and its full-part export. Modeling can first create cutters, open
+surfaces and uncommitted overlapping candidates; those are not accepted results
+of this API.
 
 ```python
 from cybrgeo import Assembly, Solid
@@ -54,8 +62,10 @@ surfaces and intermediate geometry. They do **not** grant this assembly contract
 `Graph(physical=True)` retains its previous mesh separation contract and now also
 rejects detected nonadjacent face intersections. Its BVH does not certify adjacent
 folds or all self-contact. Do not confuse that legacy bounded check with analytic
-assembly finalization. Use Graph to compute dependencies, retain Solid values, and
-pass the full final participant mapping to Assembly.
+assembly finalization. When choosing this analytic checking contract, use Graph
+to compute dependencies, retain Solid values, and pass the full final participant
+mapping to Assembly. Constructive programs have their own scoped construction
+contract and do not pass through this additional gate.
 
 No asset-specific logic, prefab parts, rendering or material authority was added.
 
@@ -72,8 +82,12 @@ representation data. Failed validation does not commit partial evidence. Changes
 to exposed shape contents are detected on the next build/export. The cache is
 in-memory, local to one Assembly/runtime, not a portable certification database.
 
-The reproducible `benchmarks/assembly_incremental.py` nested-shell case avoids the
-AABB separation shortcut. On this execution environment, 12 solids/66 pairs took
+The baseline `benchmarks/assembly_incremental.py` nested-shell case avoids the
+AABB separation shortcut. The original baseline measurement for 12 solids/66 pairs was
 1.60 s cold, 0.013 s unchanged and 1.19 s after changing one ring. That edit reused
 55 pair results and evaluated 11. These are measured workload results, not promised
 speedups for every asset; first-time complex Boolean validation can still be slow.
+Reusing evidence still enumerates every candidate pair in this legacy
+implementation. At 3,900 participants that is 7,603,050 pair candidates. The
+constructive path avoids that enumeration by rebuilding declared dependents;
+these older measurements are not its performance results.

@@ -1,5 +1,39 @@
 # CYBR GEO
 
+[Constructive native examples](examples/constructive/README.md) · [Functional authoring](docs/FUNCTIONAL_AUTHORING.md) · [Optional rendering](tools/rendering/README.md)
+
+## Relationship-first native construction
+
+The constructive path gives mating geometry one typed authority, declares local
+dependencies in `cybrgeo.interface_graph.InterfaceGraph`, and publishes completed
+native parts through `cybrgeo.presentation` and `cybrgeo.detail_scene.NativeScene`.
+It retains local dimensional admission and native-solid validity without calling
+the legacy assembly-wide finalizer on ordinary builds or edits.
+
+The general modules provide shared helical counterparts, fastening and seal
+families, bounded dependency discovery and local representation delivery.
+Product recipes remain in [examples/constructive](examples/constructive/README.md):
+the VELLUM piston pen, VECTRA H4 hydraulic brake, LUCENT variable diaphragm and
+CALDER formed kettle. Their sections cut the same native source bodies.
+
+```sh
+python -m pip install '.[solid]'
+python -m examples.constructive.run iris kettle
+```
+
+This is an additive specialist API. Existing root exports, including the
+geometry-bound `cybrgeo.Feature`, and explicit legacy `Assembly` callers keep
+their meanings. The dependency graph's `Feature` stays in its own module.
+No compiled renderer or large generated CAD cache is required by the package.
+
+[Installed-wheel and source-port evidence](docs/CONSTRUCTIVE_INTEGRATION.json)
+records isolated package imports, native edits and exact count reproduction.
+[Recorded sandbox measurements](docs/CONSTRUCTIVE_MEASUREMENTS.json) distinguish
+completed native construction, display preparation, local edits and render
+quality profiles. Count and display-residency bounds are not native-kernel time
+or total-memory guarantees. These examples do not establish million-component
+construction or subsecond full-quality studio rendering.
+
 [Construction workflow](docs/CORE_WORKFLOW.md) · [Protected assemblies](docs/PHYSICAL_ASSEMBLIES.md) · [Surface attachments](docs/surface-attachments.md)
 
 ## Surface construction and agent workflow
@@ -174,10 +208,13 @@ This rewrite intentionally does not import the old part library. Replacing its d
 Project code retains the repository's GPL-2.0-only license. Media here are generated geometry demonstrations from accompanying authoring programs, not licensed stock assets. Third-party dependencies retain their own licenses.
 
 
-### Final physical assemblies
+### Legacy analytic checked assemblies
 
-Use [`Assembly`](docs/FINAL_ASSEMBLY.md) to finalize all declared analytic parts
+Explicit [`Assembly`](docs/FINAL_ASSEMBLY.md) callers finalize all declared analytic parts
 at one pose, with explicit intended contacts, solid validity/self-interference
 checks, all-pair interference checks, rollback and checked package export.
 This optional OpenCascade-backed path does not certify arbitrary meshes, continuous
 motion, strength or visual quality. General modeling intermediates remain free.
+Constructive native programs use the separate shared-interface workflow above;
+they do not acquire this legacy retrospective checking contract or a mandatory
+finalizer by producing native parts.

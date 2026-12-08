@@ -57,24 +57,35 @@ host geometry to derive placement and trimming; a guessed surface labeled
 shape and interfaces work. Repetition or noise is not a substitute for anatomy,
 cloth structure, botanical growth or designed upholstery.
 
-## 4. Protection has an explicit scope
+## 4. Construct the functional relationship in a declared scope
 
-Follow [the physical assembly contract](PHYSICAL_ASSEMBLIES.md). Applicable
-finished assemblies use `Graph(physical=True)`, registered `part`/`fit` outputs,
-and declared dependencies. Cutters and incomplete surfaces remain intermediate
-operations. Use real unions for material joins, not overlap waivers.
+Use [functional authoring](FUNCTIONAL_AUTHORING.md) for new constructive models.
+Give a mating family one typed specification and build both counterparts from
+it. The actual parent must consume its receiving cut, and retained members need
+the appropriate shoulder, groove, key or closure. Reserve the required local
+material, space, assembly access and admitted motion interval in that same
+construction. A thread floating inside an uncut boss, a loose ring, or a seal
+without its installed gland does not fulfill the relationship.
 
-The current contract assumes valid non-self-intersecting solid inputs; topology
-checks alone do not establish that assumption. It checks registered inter-part
-interference at the built pose, not arbitrary self-intersection, force dynamics,
-structural safety or collision-free motion. Exact touching, sewn interfaces and
-some multi-shell cavities are unsupported. Separation also does not prove an
-attachment is connected. Ordinary `Graph()` and raw geometry functions do not
-inherit these assembly protections. Report which path and checks were used.
+Declare the graph dependencies and publish an edit only after its affected
+constructors succeed. Preserve native-solid validity and fail unsupported local
+domains before publication. Develop focused fixtures for the supported family
+and its boundary cases; do not run a whole-assembly pair enumeration, scene
+fingerprint or finalization gate on every build or edit. A `Part` or `Bundle`
+describes completed native geometry and presentation, not mechanical acceptance.
 
-Do not silently add clearance to an intended contact, hide a failed component,
-or claim a universal guarantee. If a required case is unsupported, demonstrate
-that limitation and make a general, tested core improvement when appropriate.
+The existing [analytic Assembly](FINAL_ASSEMBLY.md) and
+[mesh physical Graph](PHYSICAL_ASSEMBLIES.md) are explicit legacy alternatives
+with unchanged contracts. Follow their full participant and checking rules if
+you choose them. Their static separation evidence does not establish attachment,
+strength, force dynamics, leak life or collision-free motion. Constructive
+families likewise establish only their authored and qualified domain; a generic
+dependency callback does not automatically make an arbitrary mechanism correct.
+
+Use real unions for material joins. Do not silently add clearance to an intended
+contact, hide a failed component, or claim a universal guarantee. If a required
+case is unsupported, identify the missing construction and make a general,
+tested improvement when appropriate.
 
 ## 5. Diagnose before rewriting
 
@@ -94,7 +105,7 @@ because a test passed or a render completed.
 
 Keep a small build manifest beside each output: authoring entry point and source
 hash, core path/revision or hash, parameters/seed, mesh outputs, camera/render
-settings, check results and resulting media. Snapshot inputs before rendering;
+settings, declared constructor domains, measured results and resulting media. Snapshot inputs before rendering;
 regenerate stills, videos and source bundles from the same build. This is a
 provenance record, not a request for a new framework.
 

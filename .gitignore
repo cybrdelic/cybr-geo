@@ -6,3 +6,11 @@ build/
 dist/
 output/
 *.npz
+
+# Constructive examples: generated CAD, displays and optional native runtimes
+*.step
+*.glb
+*.cgs
+*.exr
+tools/rendering/oidn_runtime/
+tools/rendering/preview/cybr_render_embree

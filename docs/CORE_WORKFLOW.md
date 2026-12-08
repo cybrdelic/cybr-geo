@@ -1,4 +1,4 @@
-# One construction workflow
+# Construction APIs and their scopes
 
 Use the existing types, not a catalog of object-specific classes:
 
@@ -7,19 +7,40 @@ Use the existing types, not a catalog of object-specific classes:
   do not invent the missing real-world shape.
 - **Solid** for optional analytic operations (CadQuery/OpenCascade). Keep B-reps
   through cuts/joins and export once, rather than repeatedly converting meshes.
-- **Feature / Frame** for an authored reference measured on real geometry.
+- **Feature / Frame** from the existing root namespace for an authored reference measured on real geometry.
   `Feature.at(SurfaceAnchor)` handles a point on a curved triangulated surface;
   explicit `Correspondence` supplies its lineage through edits.
-- **Graph** for dependencies. For physical assemblies use `Graph(physical=True)`
-  ([protected contract](PHYSICAL_ASSEMBLIES.md)); unsupported joins fail, not waive. Use `op` for intermediate calculations, `part` for
-  final solids, and `fit` for feature-driven dependent construction. `edit` is the
-  transactional change/rebuild entry point. Earlier `op`+`body` remains supported
-  but is not an additional workflow new users need to learn.
+- **InterfaceGraph** from `cybrgeo.interface_graph` for new relationship-first
+  construction. Typed authored interfaces and pure feature constructors declare
+  their dependencies. Edits stage only the affected dependency closure and
+  publish it atomically. Use the shared families in `detail_features` and actual
+  local receiving/support geometry; see [functional authoring](FUNCTIONAL_AUTHORING.md).
+- **Part / Bundle** from `cybrgeo.presentation` to carry native parts, explicit
+  material roles and rigid placement. `NativeScene` from `cybrgeo.detail_scene`
+  consumes changed feature outputs, preserves unchanged display resources and
+  applies explicit per-feature detail policies and display-memory budgets.
+- **Graph** retains its existing dependency API. Its optional
+  `Graph(physical=True)` mode has the [legacy mesh checking contract](PHYSICAL_ASSEMBLIES.md).
+  `op`, `part`, `fit`, `edit` and earlier `op`+`body` callers retain their behavior.
+  The separate [analytic Assembly](FINAL_ASSEMBLY.md) retains exhaustive checking
+  for callers explicitly choosing it. Neither is a required finalizer for the
+  constructive path.
 
 Existing root imports are preserved for compatibility. Advanced operations are
 also available in their focused modules; this pass adds no new root export.
 
-## What this repair pass changes
+The existing root `cybrgeo.Feature` continues to mean `cybrgeo.mates.Feature`.
+The dependency descriptor `cybrgeo.interface_graph.Feature` is a different,
+explicitly namespaced type. The NumPy-only core and optional `solid` extra are
+preserved. No renderer or product recipe becomes a package dependency.
+
+Graph budgets bound affected features and dependency edges, not native-kernel
+wall time. Initial feature construction and initial display population traverse
+their declared outputs; subsequent changes visit their actual dependent scopes.
+Requested complete STEP/GLB exports still traverse the requested output. Export
+work is not a mandatory mechanical audit.
+
+## Existing geometry and relationship capabilities
 
 1. Profiles share one planar-ring validator across mesh extrusion, CAD extrusion,
    CAD loft and shell sweeps. Invalid crossing/touching/nested/backtracking rings

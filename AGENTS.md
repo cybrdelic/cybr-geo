@@ -2,7 +2,8 @@
 
 Read [the modeling workflow](docs/AGENT_MODELING.md) before building or revising an
 asset. Read [the construction API](docs/CORE_WORKFLOW.md) and
-[physical assembly contract](docs/PHYSICAL_ASSEMBLIES.md) before claiming protection.
+[functional authoring](docs/FUNCTIONAL_AUTHORING.md) before constructing a
+mechanism or claiming a functional relationship.
 
 - Preserve the small general-purpose core. Object-specific design belongs in
   examples; simulations and image-fitting workflows belong outside the core.
@@ -14,9 +15,11 @@ asset. Read [the construction API](docs/CORE_WORKFLOW.md) and
 - Build primary form first, actual construction second, detail third. Use shared
   curves, surfaces and measured features, not independently guessed coordinates.
   More polygons, smoothing, textures and lighting cannot repair wrong structure.
-- Use the protected construction path for applicable physical assemblies. Do not
-  bypass a rejection, blanket-allow overlaps, or treat `assume_valid_solid=True`
-  as a test. Report unsupported contacts and unprotected output honestly.
+- Author new mechanisms from typed interfaces and shared construction authorities.
+  Generate actual receiving cuts, seats, retention and declared local motion
+  domains. Publish declared dependent features transactionally. Keep native-solid
+  validity and local domain admission; names and metadata do not establish function.
+  Do not append a whole-assembly scan or mandatory finalizer to this workflow.
 - Preserve source and previous good results. Inspect multiple clay views and
   sections of the actual result. Passing tests is not proof of visual quality,
   physical function, structural strength or an “AAA” standard.
@@ -37,8 +40,19 @@ do not necessarily include these exports; record the actual imported revision. S
 and joined tessellation are not automatic closed-solid construction or design
 quality guarantees. Preserve returned corner normals and UVs in render/export.
 
-Final analytic physical assemblies must pass `Assembly.build()` and use its
-full-part export, not a hand-picked pair check. Read
-[FINAL_ASSEMBLY.md](docs/FINAL_ASSEMBLY.md). Declare every final Solid and intended
-contact; a contact declaration never waives positive-volume intersection. Raw
-mesh/Graph outputs are not equivalent to this analytic finalization contract.
+## Constructive and legacy assembly paths
+
+New constructive programs use the named `cybrgeo.interface_graph`,
+`cybrgeo.detail_features`, `cybrgeo.presentation` and `cybrgeo.detail_scene`
+modules. Keep product-specific recipes in examples. A scoped constructor owns
+its functional interfaces; graph budgets bound affected dependency counts and
+display budgets bound resident display arrays. Neither guarantees native-kernel
+latency, all physical behavior, or a universal manufacturing qualification.
+
+The existing `Assembly` and `Graph(physical=True)` APIs retain their explicit
+legacy checking contracts. When choosing one, follow
+[FINAL_ASSEMBLY.md](docs/FINAL_ASSEMBLY.md) or
+[PHYSICAL_ASSEMBLIES.md](docs/PHYSICAL_ASSEMBLIES.md) completely; do not bypass a
+rejection, waive penetration, or treat `assume_valid_solid=True` as a test.
+Those APIs are not mandatory gates for the constructive path. Focused library
+fixtures and requested full exports remain separate, explicit operations.

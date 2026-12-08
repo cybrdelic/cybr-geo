@@ -1,8 +1,12 @@
-# Protected physical assembly construction
+# Legacy mesh physical-assembly workflow
 
-Use `Graph(physical=True)` when the output is a physical assembly, rather than a
-free surface or intermediate calculation. This is a construction contract, not
-an optional diagnostic flag passed to a finished model.
+This document describes the existing, explicitly selected `Graph(physical=True)`
+contract. Its behavior is preserved for compatibility. New relationship-first
+programs follow [FUNCTIONAL_AUTHORING.md](FUNCTIONAL_AUTHORING.md); they do not
+need to invoke this mesh checker or a retrospective assembly finalizer.
+
+Within this legacy workflow, physical mode applies to declared final parts
+throughout construction. It is not a diagnostic flag attached after a build.
 
 ```python
 g = Graph(physical=True)
@@ -17,8 +21,8 @@ accepted = g.edit(bore_radius=4.0)
 ```
 
 `make_insert(frame, gap)` derives its dimensions from the measured host feature.
-A single authoritative dependency is the construction method; interference is
-still a necessary final backstop. The snippets assume authored factories, not
+A single authoritative dependency is the construction method; this legacy
+workflow also runs its specified interference checker. The snippets assume authored factories, not
 prefab parts or automatic discovery of engineering intent.
 
 ## Mandatory within this workflow
@@ -91,11 +95,13 @@ it does not establish the whole contact footprint of a strap or stitched panel.
 Such an attachment requires additional geometry/physical semantics not yet
 implemented, and must not be described as certified by this contract.
 
-## Analytic finalization update
+## Separate legacy analytic contract
 
-For final analytic physical assemblies, use the mandatory
+Callers choosing exhaustive analytic checking use the
 [Assembly boundary](FINAL_ASSEMBLY.md), retaining Solid values until export.
 Unlike the legacy mesh path above, it supports declared zero-volume contacts,
 checks B-rep validity/self-interference and rejects unresolved inputs. The mesh
 Graph now rejects detected nonadjacent face intersections as well; the earlier
-self-validity assumption still applies to cases its BVH cannot certify.
+self-validity assumption still applies to cases its BVH cannot certify. These
+legacy contracts do not impose a mandatory finalization step on the constructive
+interface graph or its scoped native constructors.
